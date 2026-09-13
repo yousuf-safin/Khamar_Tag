@@ -10,13 +10,21 @@ import { t } from "@/lib/i18n";
 import { useFeedEntries } from "@/lib/queries/entries";
 import type { AnimalDetail } from "@/lib/types";
 
-/** What the species-specific advice line says once there is a cost per kg. */
-function guidance(species: string): string {
-  if (species === "cow")
-    return "Above ৳260 per kg of gain, fattening usually stops paying at current beef rates.";
-  if (species === "goat")
-    return "Black Bengal goats normally stay under ৳220 per kg of gain on grass and bran.";
-  return "Layer flocks are judged on feed cost per egg, shown in the Eggs tab.";
+/** The benchmark for the species, read against this animal's actual number. */
+const BENCHMARK: Record<string, { ceiling: number; note: string }> = {
+  cow: { ceiling: 260, note: "where fattening stops paying at current beef rates" },
+  goat: { ceiling: 220, note: "where Black Bengal goats on grass and bran usually sit" },
+};
+
+function guidance(species: string, costPerKg: string | null | undefined): string {
+  const benchmark = BENCHMARK[species];
+  if (!benchmark) return "Layer flocks are judged on feed cost per egg, shown in the Eggs tab.";
+  const value = Number(costPerKg);
+  if (!Number.isFinite(value)) return "";
+  // Say which side of the line this animal is on, rather than stating the line.
+  return value > benchmark.ceiling
+    ? `That is above ৳${benchmark.ceiling} per kg of gain, ${benchmark.note}. Worth selling sooner.`
+    : `That is under ৳${benchmark.ceiling} per kg of gain, ${benchmark.note}. This one is still paying.`;
 }
 
 export function FeedTab({
@@ -83,7 +91,7 @@ export function FeedTab({
 
         {animal.cost_per_kg_gain !== null ? (
           <p className="text-soft mt-2.5 text-[12.5px] leading-snug">
-            {guidance(animal.species)}
+            {guidance(animal.species, animal.cost_per_kg_gain)}
           </p>
         ) : (
           <p className="text-soft mt-2.5 text-[12.5px] leading-snug">
