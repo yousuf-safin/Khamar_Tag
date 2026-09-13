@@ -110,7 +110,7 @@ def summarise_animal(animal: Animal, today: date, days: int = DEFAULT_REPORT_DAY
         production_kind=production_kind_for(animal.species) if prod else None,
         breeding_state=current.state if current else None,
         pnl=costing.animal_pnl(feed=feed, medicine=meds, production=prod, today=today, days=days),
-        cost_per_kg_gain=costing.cost_per_kg_gain(points, feed),
+        cost_per_kg_gain=costing.cost_per_kg_gain(points, feed, animal.head_count),
     )
 
 

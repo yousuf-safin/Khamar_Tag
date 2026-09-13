@@ -93,6 +93,31 @@ def test_cost_per_kg_of_gain_needs_two_weigh_ins():
     assert costing.cost_per_kg_gain([P("2026-09-04", 372)], LALU_FEED) is None
 
 
+def test_cost_per_kg_of_gain_counts_every_bird_in_a_flock():
+    """A weigh-in is one bird; the feed bill is for all sixty. Rule 6's other half."""
+    per_bird = [P("2026-08-06", "1.68"), P("2026-09-04", "1.78")]
+    feed = [F("2026-08-10", 12000)]
+    # 0.1 kg a bird x 60 birds = 6 kg across the flock.
+    assert costing.cost_per_kg_gain(per_bird, feed, head_count=60) == Decimal("2000.00")
+    # Treating the flock as one animal is out by exactly the head count.
+    assert costing.cost_per_kg_gain(per_bird, feed) == Decimal("120000.00")
+
+
+def test_lifetime_cost_per_kg_live_counts_every_bird_in_a_flock():
+    lifetime = costing.lifetime_cost(
+        purchase_price=Decimal("9600"),
+        purchase_date=date(2026, 3, 12),
+        feed=[F("2026-08-01", 12000)],
+        medicine=[],
+        points=[P("2026-09-04", "1.78")],
+        today=TODAY,
+        head_count=60,
+    )
+    # 21600 over 106.8 kg of live birds, not over one 1.78 kg hen.
+    assert lifetime.total == Decimal("21600.00")
+    assert lifetime.cost_per_kg_live == Decimal("202.25")
+
+
 def test_cost_per_kg_of_gain_is_none_with_no_feed_logged():
     points = [P("2026-08-06", 347), P("2026-09-04", 372)]
     assert costing.cost_per_kg_gain(points, []) is None

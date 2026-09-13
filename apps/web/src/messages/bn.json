@@ -1,19 +1,113 @@
 {
   "app": {
     "name": "খামার ট্যাগ",
-    "tagline": "প্রতিটি পশুর একটি করে হিসাব"
+    "tagline": "প্রতিটি পশুর একটি করে হিসাব",
+    "tagline_bn": "খামারের হিসাব"
   },
   "nav": {
     "farm": "খামার",
     "money": "হিসাব",
     "add": "যোগ",
-    "sell": "বিক্রি",
-    "flow": "পদ্ধতি"
+    "sell": "বিক্রি"
   },
   "common": {
     "back": "পেছনে",
     "save": "সংরক্ষণ",
     "cancel": "বাতিল",
-    "loading": "লোড হচ্ছে"
+    "loading": "লোড হচ্ছে",
+    "retry": "আবার চেষ্টা করুন",
+    "today": "আজ",
+    "perDay": "প্রতিদিন",
+    "days": "দিন"
+  },
+  "auth": {
+    "signIn": "প্রবেশ",
+    "signOut": "বের হোন",
+    "register": "খামার খুলুন",
+    "phone": "মোবাইল নম্বর",
+    "password": "পাসওয়ার্ড",
+    "name": "আপনার নাম",
+    "farmName": "খামারের নাম",
+    "district": "জেলা",
+    "upazila": "উপজেলা",
+    "noAccount": "নতুন?",
+    "haveAccount": "আগে থেকেই আছে?"
+  },
+  "herd": {
+    "title": "আপনার খামার",
+    "animals": "পশু",
+    "feedToday": "আজকের খাবার",
+    "milkToday": "আজকের দুধ",
+    "eggsToday": "আজকের ডিম",
+    "filters": {
+      "all": "সব",
+      "cow": "গরু",
+      "goat": "ছাগল",
+      "hen": "মুরগি",
+      "female": "মাদী",
+      "sale": "বিক্রয়যোগ্য"
+    }
+  },
+  "animal": {
+    "tabs": {
+      "growth": "বৃদ্ধি",
+      "feed": "খাবার ও খরচ",
+      "milk": "দুধ ও বাচ্চা",
+      "eggs": "ডিম",
+      "health": "স্বাস্থ্য",
+      "profit": "লাভ"
+    },
+    "weight": "ওজন",
+    "addWeight": "ওজন যোগ",
+    "addFeed": "খাবার যোগ",
+    "breeding": "প্রজনন",
+    "vaccines": "টিকা ও চিকিৎসা"
+  },
+  "add": {
+    "title": "নতুন পশু",
+    "name": "নাম",
+    "type": "ধরন",
+    "sex": "লিঙ্গ",
+    "male": "পুরুষ",
+    "female": "মাদী",
+    "weightNow": "বর্তমান ওজন (কেজি)",
+    "breed": "জাত",
+    "bornOn": "জন্ম তারিখ",
+    "headCount": "কতগুলো",
+    "buyPrice": "ক্রয় মূল্য"
+  },
+  "money": {
+    "title": "হিসাব",
+    "feed": "খাবার",
+    "medicine": "ওষুধ",
+    "milkSold": "দুধ",
+    "eggs": "ডিম",
+    "feedPrices": "খাবারের দাম"
+  },
+  "sell": {
+    "title": "বিক্রয়",
+    "buyerPage": "ক্রেতার পাতা"
+  },
+  "sheet": {
+    "quantity": "পরিমাণ (কেজি)",
+    "cost": "খরচ",
+    "litres": "লিটার",
+    "numberOfEggs": "ডিমের সংখ্যা",
+    "weightKg": "ওজন (কেজি)",
+    "statusNow": "বর্তমান অবস্থা",
+    "notPregnant": "গর্ভবতী নয়",
+    "pregnant": "গর্ভবতী",
+    "inMilk": "দুধ দিচ্ছে",
+    "laying": "ডিম দিচ্ছে",
+    "matingDate": "প্রজননের তারিখ",
+    "expectedDelivery": "সম্ভাব্য প্রসবের তারিখ",
+    "priceTitle": "দাম"
+  },
+  "buyer": {
+    "title": "ক্রেতার পাতা",
+    "weightHistory": "ওজনের ইতিহাস",
+    "photosByMonth": "মাসিক ছবি",
+    "seller": "বিক্রেতা",
+    "call": "কল করুন"
   }
 }

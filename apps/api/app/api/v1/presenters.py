@@ -123,6 +123,7 @@ def animal_detail(animal: Animal, today: date, offspring: list[Animal]) -> Anima
         medicine=reporting.med_charges(animal),
         points=reporting.weight_points(animal),
         today=today,
+        head_count=animal.head_count,
     )
     listing = active_listing(animal)
 
@@ -132,6 +133,8 @@ def animal_detail(animal: Animal, today: date, offspring: list[Animal]) -> Anima
         pnl=PnLOut(**summary.pnl.__dict__),
         cost_per_kg_gain=summary.cost_per_kg_gain,
         lifetime_cost=lifetime.total,
+        lifetime_feed_cost=lifetime.feed_cost,
+        lifetime_medicine_cost=lifetime.medicine_cost,
         lifetime_days=lifetime.days_held,
         cost_per_kg_live=lifetime.cost_per_kg_live,
         profit_at_asking_price=(

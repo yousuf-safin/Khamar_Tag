@@ -11,7 +11,7 @@ from __future__ import annotations
 from datetime import date
 from decimal import Decimal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from app.core.constants import ProductionKind, Sex, Species
 
@@ -50,11 +50,11 @@ class PublicAnimal(BaseModel):
     latest_weight_kg: Decimal | None = None
     latest_weight_on: date | None = None
     weigh_in_count: int
-    weight_history: list[PublicWeightPoint] = Field(default_factory=list)
+    weight_history: list[PublicWeightPoint]
 
-    photo_months: list[str] = Field(default_factory=list)
-    photo_urls: list[str] = Field(default_factory=list)
-    vaccinations: list[PublicHealthRecord] = Field(default_factory=list)
+    photo_months: list[str]
+    photo_urls: list[str]
+    vaccinations: list[PublicHealthRecord]
 
     production_per_day: Decimal | None = None
     production_kind: ProductionKind | None = None

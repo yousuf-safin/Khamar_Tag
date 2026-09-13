@@ -415,7 +415,7 @@ export interface components {
             /** Count */
             count: number;
             /** Alerts */
-            alerts?: components["schemas"]["AlertOut"][];
+            alerts: components["schemas"]["AlertOut"][];
         };
         /** AnimalCreate */
         AnimalCreate: {
@@ -516,7 +516,7 @@ export interface components {
             /** Asking Price */
             asking_price?: string | null;
             /** Photo Months */
-            photo_months?: string[];
+            photo_months: string[];
             /** Public Url */
             public_url?: string | null;
             growth: components["schemas"]["GrowthOut"];
@@ -525,6 +525,10 @@ export interface components {
             cost_per_kg_gain?: string | null;
             /** Lifetime Cost */
             lifetime_cost: string;
+            /** Lifetime Feed Cost */
+            lifetime_feed_cost: string;
+            /** Lifetime Medicine Cost */
+            lifetime_medicine_cost: string;
             /** Lifetime Days */
             lifetime_days: number;
             /** Cost Per Kg Live */
@@ -533,7 +537,7 @@ export interface components {
             profit_at_asking_price?: string | null;
             breeding?: components["schemas"]["BreedingOut"] | null;
             /** Offspring */
-            offspring?: components["schemas"]["OffspringOut"][];
+            offspring: components["schemas"]["OffspringOut"][];
         };
         /**
          * AnimalLine
@@ -635,7 +639,7 @@ export interface components {
             /** Asking Price */
             asking_price?: string | null;
             /** Photo Months */
-            photo_months?: string[];
+            photo_months: string[];
             /** Public Url */
             public_url?: string | null;
         };
@@ -1117,13 +1121,13 @@ export interface components {
             /** Weigh In Count */
             weigh_in_count: number;
             /** Weight History */
-            weight_history?: components["schemas"]["PublicWeightPoint"][];
+            weight_history: components["schemas"]["PublicWeightPoint"][];
             /** Photo Months */
-            photo_months?: string[];
+            photo_months: string[];
             /** Photo Urls */
-            photo_urls?: string[];
+            photo_urls: string[];
             /** Vaccinations */
-            vaccinations?: components["schemas"]["PublicHealthRecord"][];
+            vaccinations: components["schemas"]["PublicHealthRecord"][];
             /** Production Per Day */
             production_per_day?: string | null;
             production_kind?: components["schemas"]["ProductionKind"] | null;
@@ -1232,9 +1236,9 @@ export interface components {
             /** Feed Share Percent */
             feed_share_percent: number;
             /** Per Animal */
-            per_animal?: components["schemas"]["AnimalLine"][];
+            per_animal: components["schemas"]["AnimalLine"][];
             /** Feed Prices */
-            feed_prices?: components["schemas"]["FeedPriceLine"][];
+            feed_prices: components["schemas"]["FeedPriceLine"][];
         };
         /** TokenResponse */
         TokenResponse: {

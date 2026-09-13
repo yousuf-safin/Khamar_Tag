@@ -7,6 +7,13 @@ watch every alert go stale, the seed shifts the whole history so the newest
 entry lands on today — the demo then always shows a farm that was updated
 this morning, which is the point of it.
 
+The prototype only listed the last two or three days of feed and a week of
+milk, because that was all its screens needed. A real farm feeds every day,
+and with three days of feed the Money screen understates a month by a factor
+of ten and cost-per-kg-of-gain has no feed inside the weighed period at all.
+So the seed repeats each animal's daily pattern back across the reporting
+window — the same rations, the same prices, just every day rather than three.
+
 Run with:  python -m app.seed        (add --reset to wipe the farm first)
 """
 
@@ -47,6 +54,9 @@ from app.services import breeding as breeding_svc
 # The prototype's frozen "today".
 PROTOTYPE_TODAY = date(2026, 9, 10)
 
+# How far back to repeat the daily feed and production pattern.
+HISTORY_DAYS = 120
+
 DEMO_PHONE = "01712345678"
 DEMO_PASSWORD = "khamar123"
 DEMO_NAME = "Rahima Khatun"
@@ -61,6 +71,18 @@ def D(v) -> Decimal:  # noqa: N802 - reads better than `dec` in a table of data
 
 def d(iso: str) -> date:
     return date.fromisoformat(iso)
+
+
+def _daily_ration(rows: list[tuple]) -> list[tuple[str, float, float]]:
+    """One day's worth of feed from the prototype's multi-day list.
+
+    The rows are (date, feed, kg, cost); the most recent date is the animal's
+    normal daily ration, which is what gets repeated.
+    """
+    if not rows:
+        return []
+    newest = max(r[0] for r in rows)
+    return [(name, qty, cost) for iso, name, qty, cost in rows if iso == newest]
 
 
 # (name, tag, species, breed, sex, dob, head_count, purchase (date, price), asking price)
@@ -389,28 +411,46 @@ async def seed(reset: bool = False) -> None:
                     )
                 )
 
-            for iso, feed_name, qty, cost in spec["feed"]:
-                animal.feed_entries.append(
-                    FeedEntry(
-                        fed_on=on(iso),
-                        feed_item=catalogue[feed_name],
-                        quantity_kg=D(qty),
-                        cost=D(cost),
+            # The prototype's ration, repeated back day by day. `start` keeps a
+            # young animal from being fed before it was born or bought.
+            ration = _daily_ration(spec["feed"])
+            start = max(
+                filter(None, [animal.purchase_date, animal.date_of_birth, None]),
+                default=None,
+            )
+            for offset in range(HISTORY_DAYS):
+                fed_on = today - timedelta(days=offset)
+                if start and fed_on < start:
+                    break
+                for feed_name, qty, cost in ration:
+                    animal.feed_entries.append(
+                        FeedEntry(
+                            fed_on=fed_on,
+                            feed_item=catalogue[feed_name],
+                            quantity_kg=D(qty),
+                            cost=D(cost),
+                        )
                     )
-                )
 
             is_hen = spec["species"] is Species.HEN
             kind = ProductionKind.EGG if is_hen else ProductionKind.MILK
             price = DEFAULT_EGG_PRICE if is_hen else DEFAULT_MILK_PRICE
-            for iso, quantity in spec["production"]:
-                animal.production.append(
-                    ProductionEntry(
-                        recorded_on=on(iso),
-                        kind=kind,
-                        quantity=D(quantity),
-                        unit_price=price,
+            # Same treatment for milk and eggs: the prototype's week, repeated,
+            # so a month of income is a month of income.
+            week = [q for _, q in spec["production"]]
+            if week:
+                for offset in range(HISTORY_DAYS):
+                    recorded_on = today - timedelta(days=offset)
+                    if start and recorded_on < start:
+                        break
+                    animal.production.append(
+                        ProductionEntry(
+                            recorded_on=recorded_on,
+                            kind=kind,
+                            quantity=D(week[offset % len(week)]),
+                            unit_price=price,
+                        )
                     )
-                )
 
             breeding = spec["breeding"]
             if breeding:

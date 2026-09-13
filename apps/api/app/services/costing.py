@@ -117,8 +117,14 @@ def production_per_day(records: list[ProductionRecord], today: date, days: int =
     )
 
 
-def cost_per_kg_gain(points: list[WeightPoint], charges: list[FeedCharge]) -> Decimal | None:
+def cost_per_kg_gain(
+    points: list[WeightPoint], charges: list[FeedCharge], head_count: int = 1
+) -> Decimal | None:
     """Feed spent across the weighed period, divided by the kg put on in it.
+
+    `head_count` matters for a flock: a weigh-in records the weight of one
+    bird, but the feed bill is for all sixty of them. Without the multiplier
+    the answer is out by that factor.
 
     Returns None rather than dividing by zero when the animal did not gain —
     which is itself the answer worth showing.
@@ -126,7 +132,7 @@ def cost_per_kg_gain(points: list[WeightPoint], charges: list[FeedCharge]) -> De
     ordered = sort_points(points)
     if len(ordered) < 2:
         return None
-    gain = total_gain(ordered)
+    gain = total_gain(ordered) * Decimal(max(head_count, 1))
     if gain <= ZERO:
         return None
     first, last = ordered[0].on, ordered[-1].on
@@ -167,6 +173,7 @@ def lifetime_cost(
     medicine: list[MedCharge],
     points: list[WeightPoint],
     today: date,
+    head_count: int = 1,
 ) -> LifetimeCost:
     """Everything put into this animal since it arrived or was born here.
 
@@ -180,7 +187,8 @@ def lifetime_cost(
     start = purchase_date or (ordered[0].on if ordered else today)
     held = max((today - start).days, 0)
 
-    latest_kg = ordered[-1].kg if ordered else None
+    # Live weight of the whole record: one animal, or every bird in the flock.
+    latest_kg = (ordered[-1].kg * Decimal(max(head_count, 1))) if ordered else None
     total = money(bought + f + m)
     per_kg = money(total / latest_kg) if latest_kg and latest_kg > ZERO else None
 

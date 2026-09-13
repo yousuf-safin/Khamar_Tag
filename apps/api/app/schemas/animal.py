@@ -112,7 +112,8 @@ class AnimalOut(Timestamped):
     breeding_state: BreedingState | None = None
     for_sale: bool = False
     asking_price: Decimal | None = None
-    photo_months: list[str] = Field(default_factory=list)
+    # Always sent, so these are required on the wire rather than merely defaulted.
+    photo_months: list[str]
     public_url: str | None = None
 
 
@@ -123,11 +124,13 @@ class AnimalDetail(AnimalOut):
     pnl: PnLOut
     cost_per_kg_gain: Decimal | None = None
     lifetime_cost: Decimal
+    lifetime_feed_cost: Decimal
+    lifetime_medicine_cost: Decimal
     lifetime_days: int
     cost_per_kg_live: Decimal | None = None
     profit_at_asking_price: Decimal | None = None
     breeding: BreedingOut | None = None
-    offspring: list[OffspringOut] = Field(default_factory=list)
+    offspring: list[OffspringOut]
 
 
 class OffspringOut(BaseModel):

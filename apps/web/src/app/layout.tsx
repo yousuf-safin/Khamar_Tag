@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Familjen_Grotesk, Hind_Siliguri } from "next/font/google";
 import "./globals.css";
 
+import { Providers } from "@/lib/queries/provider";
+import { ToastHost } from "@/components/ui/Toast";
+
 const grotesk = Familjen_Grotesk({
   subsets: ["latin"],
   variable: "--font-grotesk",
@@ -29,7 +32,11 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="bn">
-      <body className={`${grotesk.variable} ${siliguri.variable} font-sans`}>{children}</body>
+      <body className={`${grotesk.variable} ${siliguri.variable} font-sans`}>
+        <Providers>
+          <ToastHost>{children}</ToastHost>
+        </Providers>
+      </body>
     </html>
   );
 }

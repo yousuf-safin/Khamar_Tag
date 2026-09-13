@@ -10,7 +10,11 @@ page a buyer can trust, with no app and no account. The farmer's costs and
 margin never appear on that page.
 
 The visual and behavioural spec is [`docs/prototype/khamar-tag-v2.html`](docs/prototype/khamar-tag-v2.html)
-— open it in a browser to see the product this repository is rebuilding properly.
+— open it in a browser to see the product this repository rebuilt properly.
+
+Further reading: [ARCHITECTURE.md](docs/ARCHITECTURE.md) for why it is shaped
+this way, [DATA_MODEL.md](docs/DATA_MODEL.md) for the tables and the rules they
+protect, and [API.md](docs/API.md) for the endpoints with example payloads.
 
 ## Setup
 
@@ -29,15 +33,28 @@ make dev         # postgres in docker, then api and web together
 
 Requirements: **Python 3.12**, **Node 20+**, **pnpm 9**, **Docker**.
 
+> If `make migrate` reports `role "khamar" does not exist` while the container
+> is healthy, something else already owns port 5432 — a Homebrew or Postgres.app
+> install will shadow the container on `localhost`. Check with
+> `lsof -nP -iTCP:5432 -sTCP:LISTEN`, and either stop it
+> (`brew services stop postgresql@16`) or point `DATABASE_URL` at whichever
+> server you mean.
+
 ### Seeded farm
 
-From phase 2 onward, `make seed` loads the prototype's six animals — Lalu,
-Kali, Shanti, Chotu, Rani and the Shed 2 flock — with their real feed, weight
-and production history, under one farmer account:
+`make seed` loads the prototype's six animals — Lalu, Kali, Shanti, Chotu,
+Rani and the Shed 2 flock — plus the two young born on the farm, Moti and Kalo,
+under one farmer account:
 
 | phone | password |
 |---|---|
 | `01712345678` | `khamar123` |
+
+The seed shifts the prototype's frozen history so the newest entry lands on
+today, and repeats each animal's daily ration and milk across the reporting
+window. The demo is therefore never stale, and the 30-day figures are a real
+30 days rather than the two or three the prototype happened to list. Re-run
+with `make seed` after `--reset` to reload it.
 
 ## Screens
 
@@ -48,7 +65,8 @@ and production history, under one farmer account:
 | Add | `/animals/new` | Four required fields, then a QR tag is generated |
 | Money | `/money` | 30 days of feed, medicine and income across the farm |
 | Sell | `/sell` | Listings, each showing the private floor price worth taking |
-| Buyer | `/a/[tag]` | Public, no auth. Weight history, photos, vaccines, production. No costs. |
+| Buyer | `/a/[tag]` | Public, no auth, server-rendered. Weight history, photos, vaccines, production. No costs. |
+| Sign in | `/login`, `/register` | Phone number and password |
 
 ## Commands
 
@@ -80,18 +98,50 @@ Money is BDT, stored `numeric(12,2)`, never a float, always rounded for display.
 
 ## Notes on dependency versions
 
-- `openapi-typescript` was listed in `apps/api/requirements-dev.txt` in the
-  original brief. It is a Node package, not a Python one, so it lives in
-  `apps/web` devDependencies instead and `make types` calls it from there.
-- Everything else in `requirements.txt` / `requirements-dev.txt` resolved at the
-  pinned version. JS dependencies use caret ranges with a committed lockfile.
+Three substitutions against the original brief, all forced rather than chosen:
 
-## Build phases
+- **`openapi-typescript`** was listed in `apps/api/requirements-dev.txt`. It is
+  a Node package, not a Python one, so it lives in `apps/web` devDependencies
+  and `make types` calls it from there.
+- **`sqlalchemy` → `sqlalchemy[asyncio]`**, same pinned `2.0.43`. The async
+  engine needs `greenlet`, which only the extra pulls in.
+- **`bcrypt==4.0.1`** added alongside `passlib[bcrypt]==1.7.4`. passlib 1.7.4
+  reads `bcrypt.__about__`, which bcrypt 4.1 removed; 4.0.1 is the last release
+  it can read.
 
-1. ✅ **Scaffold** — workspaces, both apps booting, `/health`, docker postgres
-2. ⬜ Data layer — models, first migration, seed of the six demo animals
-3. ⬜ Services + tests — growth, costing, breeding, reporting
-4. ⬜ API — auth, animals, reports, public buyer route, generated types
-5. ⬜ Web shell — layout, bottom nav, tokens, herd list, login
-6. ⬜ Animal detail — five tabs, four bottom sheets, optimistic updates
-7. ⬜ Money, sell, public buyer page, QR generation and sharing
+Everything else resolved at the pinned version. JS dependencies use caret
+ranges with a committed lockfile.
+
+## Business rules
+
+Every calculation lives in `apps/api/app/services/` and is unit-tested there.
+
+| | Where | Test |
+|---|---|---|
+| ADG, and the species floor that flags a stalling animal | `growth.py` | `test_growth.py` |
+| Cost per kg of gain — `None`, never a division by zero | `costing.py` | `test_costing.py` |
+| 30-day P&L; a fattening animal is negative by design | `costing.py` | `test_costing.py` |
+| Lifetime cost and margin — **farm-private, never public** | `costing.py` | `test_api_public.py` |
+| Gestation, the lactation state machine, lay rate | `breeding.py` | `test_breeding.py` |
+| Alerts: vaccine 10 days, delivery 45 days, weigh-in 35 days | `reporting.py` | `test_api_animals.py` |
+
+A flock is one row with `head_count > 1`: lay rate divides by it, and cost per
+kg of gain multiplies by it, because a weigh-in is one bird and the feed bill
+is all sixty.
+
+## State
+
+All seven phases are built. 115 tests pass; `ruff`, `tsc`, `eslint` and
+`next build` are clean. First-load JS is under 135 kB on every route.
+
+What is deliberately left as a stub, and where:
+
+- **Photo capture.** The API, storage backend and `photos` table are complete;
+  the camera button in the web app raises a toast.
+- **Offline sync queue.** The schema and API are shaped for it — client-side
+  UUIDs, snapshot costs, idempotent daily production — but the queue itself is
+  not written. See ARCHITECTURE.md.
+- **S3 storage.** `LocalStorage` is live; `S3Storage` raises
+  `NotImplementedError` so the shape of the swap is visible.
+- **Print.** Raises a toast. The QR PNG it would print is already served at
+  `/api/v1/public/animals/{tag}/qr.png`.

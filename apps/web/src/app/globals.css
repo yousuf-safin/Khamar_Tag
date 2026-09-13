@@ -41,3 +41,11 @@ select:focus-visible {
     transition: none !important;
   }
 }
+
+/* Horizontal rails (filters, tabs) scroll without a visible bar on desktop. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

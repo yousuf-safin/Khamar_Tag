@@ -6,7 +6,7 @@ import uuid
 from datetime import date
 from decimal import Decimal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from app.core.constants import ProductionKind, Species
 
@@ -45,8 +45,8 @@ class SummaryResponse(BaseModel):
     milk_litres: Decimal
     egg_count: Decimal
     feed_share_percent: int
-    per_animal: list[AnimalLine] = Field(default_factory=list)
-    feed_prices: list[FeedPriceLine] = Field(default_factory=list)
+    per_animal: list[AnimalLine]
+    feed_prices: list[FeedPriceLine]
 
 
 class AlertOut(BaseModel):
@@ -62,7 +62,7 @@ class AlertOut(BaseModel):
 class AlertsResponse(BaseModel):
     as_of: date
     count: int
-    alerts: list[AlertOut] = Field(default_factory=list)
+    alerts: list[AlertOut]
 
 
 class HerdStats(BaseModel):
