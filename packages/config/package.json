@@ -1,0 +1,12 @@
+{
+  "name": "@khamar/config",
+  "version": "0.1.0",
+  "private": true,
+  "files": ["tsconfig.base.json", "prettier.config.mjs", "eslint.base.mjs"],
+  "main": "index.js",
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.2.0",
+    "prettier": "^3.4.2",
+    "prettier-plugin-tailwindcss": "^0.6.9"
+  }
+}

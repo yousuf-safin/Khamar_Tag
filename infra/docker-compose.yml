@@ -1,0 +1,58 @@
+name: khamar-tag
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: khamar-postgres
+    environment:
+      POSTGRES_USER: khamar
+      POSTGRES_PASSWORD: khamar
+      POSTGRES_DB: khamar_tag
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U khamar -d khamar_tag"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  api:
+    build:
+      context: ../apps/api
+      dockerfile: Dockerfile
+    container_name: khamar-api
+    profiles: ["full"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://khamar:khamar@postgres:5432/khamar_tag
+      JWT_SECRET: dev-secret-not-for-production
+      JWT_EXPIRE_MINUTES: "43200"
+      PUBLIC_BASE_URL: http://localhost:3000
+      MEDIA_ROOT: /app/media
+      CORS_ORIGINS: http://localhost:3000
+    ports:
+      - "8000:8000"
+    volumes:
+      - api_media:/app/media
+
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+    container_name: khamar-web
+    profiles: ["full"]
+    depends_on:
+      - api
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+    ports:
+      - "3000:3000"
+
+volumes:
+  postgres_data:
+  api_media:

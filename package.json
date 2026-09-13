@@ -1,0 +1,16 @@
+{
+  "name": "khamar-tag",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Livestock record-keeping for smallholder farms in Bangladesh",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=20.11.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @khamar/web dev",
+    "build": "pnpm --filter @khamar/web build",
+    "lint": "pnpm --filter @khamar/web lint",
+    "typecheck": "pnpm --filter @khamar/web typecheck"
+  }
+}

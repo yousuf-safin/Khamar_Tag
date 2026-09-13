@@ -1,0 +1,19 @@
+{
+  "app": {
+    "name": "Khamar Tag",
+    "tagline": "one record per animal"
+  },
+  "nav": {
+    "farm": "Farm",
+    "money": "Money",
+    "add": "Add",
+    "sell": "Sell",
+    "flow": "Flow"
+  },
+  "common": {
+    "back": "Back",
+    "save": "Save",
+    "cancel": "Cancel",
+    "loading": "Loading"
+  }
+}

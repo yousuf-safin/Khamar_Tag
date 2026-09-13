@@ -1,0 +1,725 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khamar Tag — খামার হিসাব</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+  :root{--paper:#EDF1EA;--card:#fff;--ink:#14261C;--soft:#5B6F62;--tag:#E9B93B;--alert:#B4472F;
+        --line:#D3DCD2;--grass:#2E7D52;--milk:#2B6C8F}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:#DCE3DA;color:var(--ink);font-family:"Familjen Grotesk","Hind Siliguri",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+  body{display:flex;justify-content:center;min-height:100vh}
+  bn{font-family:"Hind Siliguri",sans-serif}
+  .phone{width:100%;max-width:414px;background:var(--paper);position:relative;min-height:100vh;display:flex;flex-direction:column;overflow:hidden}
+  @media(min-width:520px){.phone{margin:24px 0;height:860px;min-height:auto;border-radius:34px;border:1px solid #C6D0C4;box-shadow:0 30px 60px -20px rgba(20,38,28,.45)}}
+  header.top{padding:16px 18px 10px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+  .brand{font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1}
+  .brand small{display:block;font-size:11.5px;font-weight:400;color:var(--soft);margin-top:4px}
+  .scanbtn{border:1px solid var(--ink);background:none;border-radius:100px;padding:7px 13px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink)}
+  main{flex:1;overflow-y:auto;padding:0 18px 100px}
+  .screen{display:none}.screen.on{display:block}
+  h2.title{font-size:23px;letter-spacing:-.025em;margin:4px 0 2px}
+  .sub{color:var(--soft);font-size:13px;margin:0 0 15px;line-height:1.45;max-width:36ch}
+  .strip{display:flex;gap:8px;margin-bottom:13px}
+  .stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 11px}
+  .stat b{display:block;font-size:19px;letter-spacing:-.03em}
+  .stat span{font-size:10.5px;color:var(--soft);line-height:1.3;display:block;margin-top:2px}
+  .alert{display:flex;gap:10px;background:#FBEDE9;border:1px solid #EBC9BF;border-left:4px solid var(--alert);
+    border-radius:10px;padding:11px 12px;margin-bottom:13px;font-size:12.5px;line-height:1.45}
+  .alert.good{background:#E8F1EA;border-color:#C3DCCA;border-left-color:var(--grass)}
+  .filters{display:flex;gap:7px;overflow-x:auto;margin-bottom:12px;padding-bottom:3px;scrollbar-width:none}
+  .filters::-webkit-scrollbar{display:none}
+  .chip{white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:100px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--soft)}
+  .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+  .row{display:flex;gap:11px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:11px;margin-bottom:9px;cursor:pointer;font:inherit;color:inherit}
+  .avatar{width:50px;height:50px;border-radius:10px;background:#E4EBE2;display:grid;place-items:center;font-size:25px;flex:none;border:1px solid var(--line)}
+  .rowmain{flex:1;min-width:0}
+  .rowname{font-weight:700;font-size:15px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .rowmeta{font-size:12px;color:var(--soft);margin-top:3px;line-height:1.4}
+  .tagpill{background:var(--tag);color:#3A2C05;border-radius:4px;padding:1px 6px;font-size:10.5px;font-weight:700}
+  .badge{border-radius:4px;padding:1px 6px;font-size:10px;font-weight:700}
+  .b-preg{background:#E8EEF4;color:#1F4E68}.b-milk{background:#E2EEF3;color:var(--milk)}
+  .b-egg{background:#FBF0D8;color:#7A5E0B}.b-sale{background:var(--ink);color:#fff}
+  .kg{text-align:right;flex:none}.kg b{display:block;font-size:16px}
+  .kg span{font-size:10.5px;color:var(--grass);font-weight:600}.kg span.flat{color:var(--soft)}
+  .tagcard{position:relative;background:var(--tag);border-radius:18px;padding:16px;margin:4px 0 14px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.1)}
+  .tagcard:before{content:"";position:absolute;top:11px;left:50%;transform:translateX(-50%);width:42px;height:8px;border-radius:20px;background:rgba(0,0,0,.16)}
+  .tagcard .inner{margin-top:15px;display:flex;gap:14px;align-items:center}
+  .qrbox{width:96px;height:96px;background:#fff;border-radius:8px;padding:6px;flex:none}
+  .qrbox svg{width:100%;height:100%;display:block}
+  .tagid{font-size:24px;font-weight:700;color:#3A2C05;line-height:1}
+  .tagname{font-size:13.5px;color:#5B4708;margin-top:5px;font-weight:600}
+  .tagfacts{font-size:11.5px;color:#6B550C;margin-top:7px;line-height:1.5}
+  .tagacts{display:flex;gap:8px;margin-top:13px}
+  .tagacts button{flex:1;border:none;border-radius:10px;padding:10px 4px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+  .btn-dark{background:#3A2C05;color:var(--tag)}.btn-ghost{background:rgba(58,44,5,.13);color:#3A2C05}
+  .tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:8px 12px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--soft)}
+  .tabs button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+  section.block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:11px}
+  .blockhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+  .blockhead h3{font-size:14.5px;margin:0}
+  .blockhead button{background:none;border:none;padding:0;font:inherit;font-size:12.5px;font-weight:700;color:var(--grass);cursor:pointer}
+  .gains{display:flex;gap:8px;margin-top:11px}
+  .gain{flex:1;background:var(--paper);border-radius:9px;padding:8px 9px}
+  .gain b{display:block;font-size:15px}.gain span{font-size:10px;color:var(--soft);line-height:1.3;display:block}
+  .legend{display:flex;gap:14px;font-size:11px;color:var(--soft);margin-top:8px}
+  .legend i{display:inline-block;width:14px;height:2px;background:var(--grass);margin-right:5px;vertical-align:3px}
+  .legend i.band{background:#A9C7B4;height:8px;border-radius:2px;vertical-align:-1px}
+  .months{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+  .month{aspect-ratio:1;border-radius:9px;background:#E4EBE2;border:1px solid var(--line);display:grid;place-items:center;position:relative;font-size:21px;cursor:pointer;overflow:hidden}
+  .month span{position:absolute;bottom:0;left:0;right:0;background:rgba(20,38,28,.62);color:#fff;font-size:9px;padding:2px 0;text-align:center;font-weight:600}
+  .month.empty{background:none;border-style:dashed;color:#9DAA9F;font-size:17px}
+  .log{list-style:none;margin:0;padding:0}
+  .log li{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+  .log li:first-child{border-top:none}
+  .log time{color:var(--soft);font-size:11.5px;width:56px;flex:none;padding-top:2px}
+  .log b{display:block}.log em{font-style:normal;color:var(--soft);font-size:12px}
+  .log .amt{margin-left:auto;font-weight:700;font-size:13px;white-space:nowrap}
+  .amt.out{color:var(--alert)}.amt.in{color:var(--grass)}
+  .due{color:var(--alert);font-weight:700;font-size:11.5px}
+  .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:4px}
+  .quick button{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 6px;font:inherit;font-size:11.5px;cursor:pointer;color:var(--ink);line-height:1.3}
+  .quick button b{display:block;font-size:13px}
+  .quick button small{color:var(--soft);font-size:10px}
+  .money{background:var(--ink);color:#fff;border-radius:14px;padding:15px;margin-bottom:12px}
+  .money .big{font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin:3px 0 2px}
+  .money .cap{font-size:11.5px;color:#A9BCAE}
+  .money .split{display:flex;gap:8px;margin-top:13px}
+  .money .split div{flex:1;background:rgba(255,255,255,.09);border-radius:9px;padding:9px 10px}
+  .money .split b{display:block;font-size:15px}
+  .money .split span{font-size:10px;color:#A9BCAE}
+  .bars{margin-top:4px}
+  .bar{display:flex;align-items:center;gap:9px;font-size:12.5px;padding:6px 0}
+  .bar .nm{width:86px;flex:none;color:var(--soft)}
+  .bar .track{flex:1;height:9px;background:var(--paper);border-radius:6px;overflow:hidden}
+  .bar .fill{height:100%;background:var(--grass);border-radius:6px}
+  .bar .fill.out{background:var(--alert)}
+  .bar .v{width:62px;text-align:right;font-weight:600;flex:none}
+  label.f{display:block;font-size:12px;color:var(--soft);margin:11px 0 5px;font-weight:600}
+  .f-in{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:inherit;font-size:14px;color:var(--ink)}
+  .two{display:flex;gap:9px}.two>div{flex:1}
+  .segment{display:flex;gap:6px}
+  .segment button{flex:1;padding:10px 4px;border:1px solid var(--line);background:var(--card);border-radius:10px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--soft)}
+  .segment button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+  .cta{width:100%;margin-top:16px;padding:14px;background:var(--ink);color:#fff;border:none;border-radius:12px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+  .photodrop{border:1.5px dashed var(--line);border-radius:12px;padding:16px;text-align:center;background:var(--card);cursor:pointer;font-size:13px;color:var(--soft)}
+  .photodrop b{display:block;font-size:26px;margin-bottom:5px}
+  .sellcard{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:11px}
+  .sellcard .pic{height:104px;background:#E4EBE2;display:grid;place-items:center;font-size:44px;position:relative}
+  .price{position:absolute;bottom:8px;left:8px;background:var(--ink);color:#fff;border-radius:8px;padding:5px 9px;font-size:14px;font-weight:700}
+  .sellbody{padding:11px 12px}
+  .verified{display:inline-flex;gap:5px;font-size:11.5px;color:var(--grass);font-weight:600;margin-top:8px}
+  .sellacts{display:flex;gap:8px;margin-top:10px}
+  .sellacts button{flex:1;padding:9px;border-radius:9px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;border:1px solid var(--ink);background:none;color:var(--ink)}
+  .sellacts .primary{background:var(--ink);color:#fff}
+  .buyerbar{background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.45;margin-bottom:13px}
+  .buyerbar b{display:block;font-size:14px;margin-bottom:3px}
+  .flowsvg{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+  ol.steps{list-style:none;counter-reset:s;margin:14px 0 0;padding:0}
+  ol.steps li{counter-increment:s;display:flex;gap:11px;padding:11px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.5}
+  ol.steps li:before{content:counter(s);flex:none;width:23px;height:23px;border-radius:7px;background:var(--tag);color:#3A2C05;font-weight:700;font-size:12px;display:grid;place-items:center}
+  ol.steps b{display:block}ol.steps span{color:var(--soft)}
+  nav{position:absolute;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;padding:7px 4px 10px}
+  nav button{flex:1;background:none;border:none;padding:5px 0;font:inherit;font-size:10px;color:var(--soft);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+  nav button b{font-size:18px;font-weight:400;line-height:1}
+  nav button[aria-current=true]{color:var(--ink);font-weight:700}
+  .fab{position:absolute;right:16px;bottom:76px;width:54px;height:54px;border-radius:50%;background:var(--tag);border:none;color:#3A2C05;font-size:29px;cursor:pointer;box-shadow:0 8px 18px -6px rgba(20,38,28,.5)}
+  .veil{position:absolute;inset:0;background:rgba(20,38,28,.45);display:none;z-index:20}.veil.on{display:block}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-radius:20px 20px 0 0;padding:16px 18px 24px;z-index:21;transform:translateY(102%);transition:transform .22s ease;max-height:88%;overflow-y:auto}
+  .sheet.on{transform:translateY(0)}
+  .sheet h3{margin:0 0 4px;font-size:18px}
+  .hint{margin:0 0 8px;font-size:12.5px;color:var(--soft);line-height:1.45}
+  .grabber{width:38px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 12px}
+  .sharelist{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:13px}
+  .sharelist button{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:11px 4px;font:inherit;font-size:10.5px;cursor:pointer;color:var(--ink)}
+  .sharelist button b{display:block;font-size:19px;font-weight:400;margin-bottom:4px}
+  .toast{position:absolute;left:50%;bottom:96px;transform:translate(-50%,14px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:100px;font-size:13px;font-weight:600;opacity:0;transition:.2s;z-index:30;pointer-events:none}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .back{background:none;border:none;padding:0;font:inherit;font-size:13px;font-weight:700;color:var(--soft);cursor:pointer;margin:4px 0 8px}
+  .empty{text-align:center;padding:32px 20px;color:var(--soft);font-size:13.5px;line-height:1.5}
+  .empty b{display:block;font-size:15px;color:var(--ink);margin-bottom:5px}
+  button:focus-visible,input:focus-visible{outline:2.5px solid var(--grass);outline-offset:2px}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="phone">
+  <header class="top">
+    <div class="brand">Khamar Tag<small><bn>খামারের হিসাব</bn> · one record per animal</small></div>
+    <button class="scanbtn" onclick="scanDemo()">Scan tag</button>
+  </header>
+  <main>
+    <div class="screen on" id="s-herd">
+      <h2 class="title">Your farm</h2>
+      <p class="sub">Today is 10 September 2026. Three taps a day keeps every record current.</p>
+      <div class="strip" id="stats"></div>
+      <div id="alerts"></div>
+      <div class="filters" id="filters"></div>
+      <div id="list"></div>
+    </div>
+
+    <div class="screen" id="s-animal">
+      <button class="back" onclick="go('herd')">‹ Back</button>
+      <div id="detail"></div>
+    </div>
+
+    <div class="screen" id="s-money">
+      <h2 class="title">Money</h2>
+      <p class="sub">Feed, medicine, milk and eggs, added up for the last 30 days.</p>
+      <div id="money"></div>
+    </div>
+
+    <div class="screen" id="s-add">
+      <h2 class="title">Add an animal</h2>
+      <p class="sub">Only the first four fields are needed. Everything else can be added later.</p>
+      <div class="photodrop" onclick="toast('Camera would open here')"><b>+</b>Take the first photo</div>
+      <label class="f" for="n-name">Name <bn>(নাম)</bn></label>
+      <input class="f-in" id="n-name" placeholder="Lalu">
+      <label class="f">Type</label>
+      <div class="segment" id="n-species"></div>
+      <div class="two">
+        <div><label class="f" for="n-sex">Male or female</label>
+          <select class="f-in" id="n-sex"><option>Female</option><option>Male</option></select></div>
+        <div><label class="f" for="n-kg">Weight now (kg)</label><input class="f-in" id="n-kg" type="number" placeholder="42"></div>
+      </div>
+      <div class="two">
+        <div><label class="f" for="n-breed">Breed</label><input class="f-in" id="n-breed" placeholder="Sahiwal"></div>
+        <div><label class="f" for="n-dob">Born on</label><input class="f-in" id="n-dob" type="date"></div>
+      </div>
+      <label class="f" for="n-buy">Buying price, if bought <bn>(ক্রয় মূল্য)</bn></label>
+      <input class="f-in" id="n-buy" type="number" placeholder="৳ 85000">
+      <button class="cta" onclick="saveAnimal()">Save and make QR tag</button>
+    </div>
+
+    <div class="screen" id="s-sell">
+      <h2 class="title">For sale</h2>
+      <p class="sub">Each listing carries its real cost, so you know the lowest price worth taking.</p>
+      <div id="market"></div>
+    </div>
+
+    <div class="screen" id="s-buyer">
+      <button class="back" onclick="go(lastScreen||'sell')">‹ Back</button>
+      <div class="buyerbar"><b>Buyer view</b>What opens when the QR is scanned. Read only, and your costs stay hidden.</div>
+      <div id="buyer"></div>
+    </div>
+
+    <div class="screen" id="s-flow">
+      <h2 class="title">How it works</h2>
+      <p class="sub">Four things go in. Four things come out.</p>
+      <svg class="flowsvg" viewBox="0 0 340 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Daily inputs feeding into the animal record and its four outputs">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#5B6F62"/></marker>
+        <style>.b{fill:#fff;stroke:#D3DCD2}.t{font:600 12px "Familjen Grotesk",sans-serif;fill:#14261C}
+        .d{font:400 10px "Familjen Grotesk",sans-serif;fill:#5B6F62}.l{stroke:#5B6F62;stroke-width:1.3;marker-end:url(#ar)}
+        .lane{font:700 9.5px "Familjen Grotesk",sans-serif;fill:#8C9C8E}</style></defs>
+
+        <text class="lane" x="14" y="18">WHAT YOU ENTER EACH DAY</text>
+        <rect class="b" x="14" y="26" width="74" height="50" rx="9"/><text class="t" x="24" y="46">Feed</text><text class="d" x="24" y="61">kg and cost</text>
+        <rect class="b" x="96" y="26" width="74" height="50" rx="9"/><text class="t" x="106" y="46">Milk</text><text class="d" x="106" y="61">or eggs</text>
+        <rect class="b" x="178" y="26" width="74" height="50" rx="9"/><text class="t" x="188" y="46">Weight</text><text class="d" x="188" y="61">once a month</text>
+        <rect class="b" x="260" y="26" width="66" height="50" rx="9"/><text class="t" x="270" y="46">Health</text><text class="d" x="270" y="61">vaccine</text>
+
+        <path class="l" d="M51 76 L155 112"/><path class="l" d="M133 76 L165 112"/>
+        <path class="l" d="M215 76 L180 112"/><path class="l" d="M293 76 L195 112"/>
+
+        <rect x="40" y="116" width="260" height="62" rx="12" fill="#E9B93B" stroke="#C79A22"/>
+        <text class="t" x="56" y="140" fill="#3A2C05">One animal record</text>
+        <text class="d" x="56" y="156" fill="#6B550C">Tag number + QR, made once when you add it</text>
+        <text class="d" x="56" y="169" fill="#6B550C">Female animals also hold pregnancy and offspring</text>
+
+        <path class="l" d="M85 178 L60 210"/><path class="l" d="M150 178 L140 210"/>
+        <path class="l" d="M200 178 L215 210"/><path class="l" d="M265 178 L290 210"/>
+
+        <text class="lane" x="14" y="204">WHAT YOU GET BACK</text>
+        <rect class="b" x="14" y="214" width="74" height="62" rx="9"/><text class="t" x="24" y="234">Growth</text><text class="d" x="24" y="249">kg per day</text><text class="d" x="24" y="262">vs normal</text>
+        <rect class="b" x="96" y="214" width="74" height="62" rx="9"/><text class="t" x="106" y="234">Cost</text><text class="d" x="106" y="249">per animal</text><text class="d" x="106" y="262">per kg gain</text>
+        <rect class="b" x="178" y="214" width="74" height="62" rx="9"/><text class="t" x="188" y="234">Profit</text><text class="d" x="188" y="249">milk and egg</text><text class="d" x="188" y="262">income minus cost</text>
+        <rect class="b" x="260" y="214" width="66" height="62" rx="9"/><text class="t" x="270" y="234">Due</text><text class="d" x="270" y="249">vaccine,</text><text class="d" x="270" y="262">delivery</text>
+
+        <path class="l" d="M170 276 L170 302"/>
+        <rect x="40" y="306" width="260" height="52" rx="12" fill="#14261C"/>
+        <text class="t" x="56" y="328" fill="#fff">Sell page, with the price you set</text>
+        <text class="d" x="56" y="344" fill="#A9BCAE">Cost data stays private. Record does not.</text>
+
+        <path class="l" d="M170 358 L170 384"/>
+        <text class="lane" x="14" y="400">BUYER</text>
+        <rect class="b" x="40" y="408" width="260" height="70" rx="12"/>
+        <text class="t" x="56" y="430">Scans the QR on the ear tag</text>
+        <text class="d" x="56" y="447">Sees weight history, photos by month, vaccines,</text>
+        <text class="d" x="56" y="460">milk yield or eggs per day, and how many calves.</text>
+        <text class="d" x="56" y="473">No app, no account.</text>
+
+        <path class="l" d="M170 478 L170 502"/>
+        <rect class="b" x="40" y="506" width="260" height="44" rx="12"/>
+        <text class="t" x="56" y="527">Sold — money in, animal archived</text>
+        <text class="d" x="56" y="542" >Sale price lands in the Money screen automatically</text>
+      </svg>
+      <ol class="steps">
+        <li><div><b>Keep it to one screen a day</b><span>Feed and milk are the only daily entries, and both have one-tap presets for what you normally give.</span></div></li>
+        <li><div><b>Feed cost is the whole game</b><span>Feed is 65 to 75 percent of what a Bangladeshi farm spends. Cost per kg of gain tells you which animal is worth keeping and which to sell now.</span></div></li>
+        <li><div><b>Females earn while they grow</b><span>Milk litres, eggs, pregnancy dates and calves are on the same record, so a cow's income is counted against her feed.</span></div></li>
+        <li><div><b>Works offline</b><span>Entries save on the phone and sync when there is network. The QR page needs internet only for the buyer.</span></div></li>
+        <li><div><b>Sell with proof</b><span>At Qurbani or any haat, the QR replaces arguing about age and weight.</span></div></li>
+      </ol>
+    </div>
+  </main>
+
+  <button class="fab" id="fab" onclick="go('add')" aria-label="Add animal">+</button>
+  <nav>
+    <button data-s="herd" aria-current="true" onclick="go('herd')"><b>▤</b>Farm</button>
+    <button data-s="money" onclick="go('money')"><b>৳</b>Money</button>
+    <button data-s="add" onclick="go('add')"><b>＋</b>Add</button>
+    <button data-s="sell" onclick="go('sell')"><b>⌖</b>Sell</button>
+    <button data-s="flow" onclick="go('flow')"><b>⇄</b>Flow</button>
+  </nav>
+  <div class="veil" id="veil" onclick="closeSheet()"></div>
+  <div class="sheet" id="sheet"></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const TODAY="2026-09-10", T=new Date(TODAY);
+const GLYPH={cow:"🐄",goat:"🐐",hen:"🐔"};
+const NORM={cow:[.45,.75],goat:[.08,.14],hen:[.012,.022]};
+const GEST={cow:283,goat:150,hen:0};
+const RATE={milk:72,egg:12};               // ৳ per litre / per egg
+const FEEDS=[ // name, bangla, ৳/kg, typical kg
+ ["Rice bran","কুঁড়া",38,3],["Wheat bran","ভুসি",44,2],["Mustard cake","খৈল",58,1.5],
+ ["Napier grass","নেপিয়ার ঘাস",5,12],["Straw","খড়",9,4],["Layer feed","লেয়ার ফিড",62,6],
+ ["Broiler feed","ব্রয়লার ফিড",66,5],["Molasses","চিটাগুড়",70,.3]];
+
+let DB=[
+{id:1,name:"Lalu",tag:"CW-0142",species:"cow",breed:"Sahiwal",sex:"Male",dob:"2024-11-02",buy:{date:"2026-03-01",price:96000},
+ forSale:true,price:168000,repro:null,
+ weights:[["2026-04-04",238],["2026-05-06",267],["2026-06-05",291],["2026-07-05",318],["2026-08-06",347],["2026-09-04",372]],
+ photos:["2026-05","2026-06","2026-07","2026-08","2026-09"],
+ health:[["2026-03-10","Vaccine","FMD first dose","Next due 2026-09-10",450],["2026-05-02","Deworming","Albendazole","",180]],
+ feed:[["2026-09-09","Rice bran",3,114],["2026-09-09","Napier grass",12,60],["2026-09-09","Mustard cake",1.5,87],
+       ["2026-09-08","Rice bran",3,114],["2026-09-08","Napier grass",12,60],["2026-09-07","Rice bran",3,114],["2026-09-07","Napier grass",12,60]],
+ prod:[]},
+{id:2,name:"Kali",tag:"CW-0143",species:"cow",breed:"Local cross",sex:"Female",dob:"2023-02-14",buy:{date:"2026-02-20",price:112000},
+ forSale:false,price:null,
+ repro:{state:"lactating",mated:"2026-06-22",calved:"2026-04-02",offspring:[{name:"Moti",tag:"CW-0151",dob:"2026-04-02"}]},
+ weights:[["2026-05-06",286],["2026-06-05",291],["2026-07-05",295],["2026-08-06",297],["2026-09-04",299]],
+ photos:["2026-05","2026-06","2026-08","2026-09"],
+ health:[["2026-04-11","Vaccine","Anthrax","Next due 2027-04-11",400],["2026-08-20","Treatment","Mild fever, antibiotic","",850]],
+ feed:[["2026-09-09","Rice bran",4,152],["2026-09-09","Napier grass",14,70],["2026-09-09","Mustard cake",2,116],
+       ["2026-09-08","Rice bran",4,152],["2026-09-08","Napier grass",14,70],["2026-09-08","Mustard cake",2,116]],
+ prod:[["2026-09-09",8.5],["2026-09-08",9],["2026-09-07",8.5],["2026-09-06",9.5],["2026-09-05",9],["2026-09-04",8.5],["2026-09-03",9]]},
+{id:3,name:"Shanti",tag:"CW-0148",species:"cow",breed:"Sahiwal",sex:"Female",dob:"2023-08-10",buy:{date:"2026-01-15",price:134000},
+ forSale:false,price:null,repro:{state:"pregnant",mated:"2026-04-18",calved:null,offspring:[]},
+ weights:[["2026-05-06",312],["2026-06-05",324],["2026-07-05",336],["2026-08-06",349],["2026-09-04",361]],
+ photos:["2026-06","2026-07","2026-09"],
+ health:[["2026-06-02","Checkup","Pregnancy confirmed","",600],["2026-08-14","Vaccine","FMD booster","Next due 2027-02-14",450]],
+ feed:[["2026-09-09","Rice bran",4,152],["2026-09-09","Napier grass",15,75],["2026-09-09","Mustard cake",2,116],
+       ["2026-09-08","Rice bran",4,152],["2026-09-08","Napier grass",15,75]],
+ prod:[]},
+{id:4,name:"Chotu",tag:"GT-0027",species:"goat",breed:"Black Bengal",sex:"Male",dob:"2026-01-08",buy:null,
+ forSale:true,price:19500,repro:null,
+ weights:[["2026-05-06",12.1],["2026-06-05",14.8],["2026-07-05",17.4],["2026-08-06",20.2],["2026-09-04",22.9]],
+ photos:["2026-06","2026-07","2026-08","2026-09"],
+ health:[["2026-03-22","Vaccine","PPR","Next due 2027-03-22",120],["2026-06-14","Deworming","Ivermectin","",90]],
+ feed:[["2026-09-09","Napier grass",3,15],["2026-09-09","Wheat bran",.5,22],["2026-09-08","Napier grass",3,15],["2026-09-08","Wheat bran",.5,22]],
+ prod:[]},
+{id:5,name:"Rani",tag:"GT-0028",species:"goat",breed:"Jamnapari",sex:"Female",dob:"2025-09-30",buy:{date:"2026-02-05",price:14000},
+ forSale:false,price:null,repro:{state:"pregnant",mated:"2026-06-05",calved:null,offspring:[{name:"Kalo",tag:"GT-0031",dob:"2026-02-19"}]},
+ weights:[["2026-05-06",18.5],["2026-06-05",21],["2026-07-05",23.2],["2026-08-06",25.6],["2026-09-04",27.4]],
+ photos:["2026-06","2026-07","2026-09"],
+ health:[["2026-05-15","Vaccine","PPR","Next due 2026-09-15",120]],
+ feed:[["2026-09-09","Napier grass",3.5,18],["2026-09-09","Wheat bran",.6,26],["2026-09-08","Napier grass",3.5,18]],
+ prod:[["2026-09-09",.8],["2026-09-08",.9],["2026-09-07",.8]]},
+{id:6,name:"Shed 2 flock",tag:"HN-0310",species:"hen",breed:"Sonali · 60 birds",sex:"Female",dob:"2026-03-12",buy:{date:"2026-03-12",price:9600},
+ forSale:false,price:null,repro:{state:"laying",mated:null,calved:null,offspring:[]},
+ weights:[["2026-06-05",1.25],["2026-07-05",1.52],["2026-08-06",1.68],["2026-09-04",1.78]],
+ photos:["2026-07","2026-08","2026-09"],
+ health:[["2026-06-20","Vaccine","Newcastle ND-Lasota","",900],["2026-08-02","Vaccine","Fowl pox","Next due 2026-09-12",700]],
+ feed:[["2026-09-09","Layer feed",6.5,403],["2026-09-08","Layer feed",6.5,403],["2026-09-07","Layer feed",6.4,397]],
+ prod:[["2026-09-09",44],["2026-09-08",46],["2026-09-07",41],["2026-09-06",45],["2026-09-05",43],["2026-09-04",46],["2026-09-03",42]]}];
+
+let filter="all",current=null,cur="herd",lastScreen="herd",addSpecies="cow",tab="growth";
+const taka=n=>"৳"+Math.round(n).toLocaleString("en-IN");
+const fmt=n=>n>=100?Math.round(n):Math.round(n*10)/10;
+const dshort=s=>new Date(s).toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+const mshort=s=>new Date(s+"-01").toLocaleDateString("en-GB",{month:"short"});
+const days=(a,b)=>(new Date(b)-new Date(a))/864e5;
+const last=a=>a[a.length-1];
+const isFemale=a=>a.sex==="Female";
+const unit=a=>a.species==="hen"?"eggs":"litres";
+const rate=a=>a.species==="hen"?RATE.egg:RATE.milk;
+
+function age(dob){const d=days(dob,TODAY);if(d<70)return Math.round(d)+" days";
+  const m=Math.round(d/30.4);return m<24?m+" months":Math.floor(m/12)+"y "+(m%12)+"m";}
+function adg(a){const w=a.weights;if(w.length<2)return 0;const s=w[w.length-2],e=last(w);return (e[1]-s[1])/days(s[0],e[0]);}
+function within(list,n=30){return list.filter(r=>days(r[0],TODAY)<=n);}
+function feedCost(a,n=30){return within(a.feed,n).reduce((s,r)=>s+r[3],0);}
+function feedPerDay(a){const f=within(a.feed,7);if(!f.length)return 0;
+  const ds=new Set(f.map(r=>r[0])).size;return f.reduce((s,r)=>s+r[3],0)/ds;}
+function medCost(a,n=30){return a.health.filter(h=>days(h[0],TODAY)<=n).reduce((s,h)=>s+(h[4]||0),0);}
+function prodPerDay(a){const p=within(a.prod,7);if(!p.length)return 0;
+  const ds=new Set(p.map(r=>r[0])).size;return p.reduce((s,r)=>s+r[1],0)/ds;}
+function income(a,n=30){return prodPerDay(a)*rate(a)*Math.min(n,30);}
+function costPerKg(a){const w=a.weights;if(w.length<2)return 0;
+  const gain=last(w)[1]-w[0][1],spanDays=days(w[0][0],last(w)[0]);
+  const dayCost=feedPerDay(a)||feedCost(a)/30;return gain>0?(dayCost*spanDays)/gain:0;}
+function dueList(){const out=[];
+  DB.forEach(a=>{a.health.forEach(h=>{const m=/Next due (\d{4}-\d{2}-\d{2})/.exec(h[3]||"");
+    if(m&&days(TODAY,m[1])<=10)out.push({a,txt:h[2].split(",")[0]+(days(TODAY,m[1])<0?" was due ":" due ")+dshort(m[1])});});
+    if(a.repro&&a.repro.state==="pregnant"){const due=new Date(new Date(a.repro.mated).getTime()+GEST[a.species]*864e5).toISOString().slice(0,10);
+      const d=days(TODAY,due);if(d<=45)out.push({a,txt:"expected to deliver "+dshort(due)+" ("+Math.round(d)+" days)"});}
+    if(days(last(a.weights)[0],TODAY)>35)out.push({a,txt:"not weighed since "+dshort(last(a.weights)[0])});});
+  return out;}
+function dueDate(a){return a.repro&&a.repro.mated?new Date(new Date(a.repro.mated).getTime()+GEST[a.species]*864e5).toISOString().slice(0,10):null;}
+
+/* QR */
+function qrSVG(text,px){
+  if(window.qrcode){try{const q=qrcode(0,"M");q.addData(text);q.make();const n=q.getModuleCount(),c=px/n;let r="";
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))r+=`<rect x="${(x*c).toFixed(2)}" y="${(y*c).toFixed(2)}" width="${(c+.4).toFixed(2)}" height="${(c+.4).toFixed(2)}"/>`;
+    return `<svg viewBox="0 0 ${px} ${px}" xmlns="http://www.w3.org/2000/svg"><g fill="#14261C">${r}</g></svg>`;}catch(e){}}
+  let h=0;for(const ch of text)h=(h*31+ch.charCodeAt(0))>>>0;const n=21,c=px/n;let r="",st=h||7;
+  const rnd=()=>(st=(st*1103515245+12345)>>>0)/4294967296;
+  const fin=(ox,oy)=>{r+=`<rect x="${ox*c}" y="${oy*c}" width="${7*c}" height="${7*c}"/><rect x="${(ox+1)*c}" y="${(oy+1)*c}" width="${5*c}" height="${5*c}" fill="#fff"/><rect x="${(ox+2)*c}" y="${(oy+2)*c}" width="${3*c}" height="${3*c}"/>`;};
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const f=(x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12);
+    if(!f&&rnd()>.52)r+=`<rect x="${(x*c).toFixed(2)}" y="${(y*c).toFixed(2)}" width="${(c+.4).toFixed(2)}" height="${(c+.4).toFixed(2)}"/>`;}
+  fin(0,0);fin(14,0);fin(0,14);
+  return `<svg viewBox="0 0 ${px} ${px}" xmlns="http://www.w3.org/2000/svg"><g fill="#14261C">${r}</g></svg>`;}
+const qrURL=a=>"khamartag.app/a/"+a.tag;
+
+/* charts */
+function lineChart(a){const W=300,H=140,P={l:32,r:8,t:10,b:20},w=a.weights;
+  const xs=w.map(p=>days(w[0][0],p[0])),ys=w.map(p=>p[1]);
+  const [lo,hi]=NORM[a.species],mx=Math.max(...xs,1);
+  const pHi=ys[0]+hi*mx,pLo=ys[0]+lo*mx,maxY=Math.max(...ys,pHi)*1.08;
+  const X=v=>P.l+v/mx*(W-P.l-P.r),Y=v=>H-P.b-(v/maxY)*(H-P.t-P.b);
+  let g="",lab="";for(let i=0;i<=3;i++){const v=maxY*i/3;
+    g+=`<line x1="${P.l}" y1="${Y(v)}" x2="${W-P.r}" y2="${Y(v)}" stroke="#E3E9E1"/>`;
+    lab+=`<text x="${P.l-6}" y="${Y(v)+3.5}" text-anchor="end" font-size="9" fill="#8C9C8E">${fmt(v)}</text>`;}
+  const line=w.map((p,i)=>`${i?"L":"M"}${X(xs[i]).toFixed(1)} ${Y(ys[i]).toFixed(1)}`).join(" ");
+  const dots=w.map((p,i)=>`<circle cx="${X(xs[i]).toFixed(1)}" cy="${Y(ys[i]).toFixed(1)}" r="${i===w.length-1?4:2.5}" fill="${i===w.length-1?"#E9B93B":"#2E7D52"}" stroke="#fff" stroke-width="1.4"/>`).join("");
+  const xl=w.map((p,i)=>(i%2===0||i===w.length-1)?`<text x="${X(xs[i])}" y="${H-6}" text-anchor="middle" font-size="9" fill="#8C9C8E">${dshort(p[0])}</text>`:"").join("");
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${g}
+    <path d="M${X(0)} ${Y(ys[0])} L${X(mx)} ${Y(pHi)} L${X(mx)} ${Y(pLo)} Z" fill="#2E7D52" opacity=".1"/>
+    <path d="${line}" fill="none" stroke="#2E7D52" stroke-width="2.2" stroke-linejoin="round"/>${dots}${lab}${xl}</svg>`;}
+
+function barChart(a){const p=within(a.prod,7).slice().reverse();if(!p.length)return "";
+  const W=300,H=110,P={l:30,r:6,t:8,b:18},mx=Math.max(...p.map(r=>r[1]))*1.15;
+  const bw=(W-P.l-P.r)/p.length-8;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">
+    ${p.map((r,i)=>{const x=P.l+i*((W-P.l-P.r)/p.length)+4,h=(r[1]/mx)*(H-P.t-P.b);
+      return `<rect x="${x}" y="${H-P.b-h}" width="${bw}" height="${h}" rx="3" fill="${a.species==="hen"?"#E9B93B":"#2B6C8F"}"/>
+        <text x="${x+bw/2}" y="${H-P.b-h-4}" text-anchor="middle" font-size="9" fill="#5B6F62">${fmt(r[1])}</text>
+        <text x="${x+bw/2}" y="${H-5}" text-anchor="middle" font-size="8.5" fill="#8C9C8E">${dshort(r[0])}</text>`;}).join("")}
+    <text x="${P.l-6}" y="14" text-anchor="end" font-size="9" fill="#8C9C8E">${a.species==="hen"?"eggs":"L"}</text></svg>`;}
+
+/* HERD */
+function renderHerd(){
+  const milk=DB.filter(a=>a.repro&&a.repro.state==="lactating").reduce((s,a)=>s+prodPerDay(a),0);
+  const eggs=DB.filter(a=>a.species==="hen").reduce((s,a)=>s+prodPerDay(a),0);
+  const dayFeed=DB.reduce((s,a)=>s+feedPerDay(a),0);
+  document.getElementById("stats").innerHTML=
+   `<div class="stat"><b>${DB.length}</b><span>animals</span></div>
+    <div class="stat"><b>${taka(dayFeed)}</b><span>feed today</span></div>
+    <div class="stat"><b>${fmt(milk)}L</b><span>milk today</span></div>
+    <div class="stat"><b>${Math.round(eggs)}</b><span>eggs today</span></div>`;
+  const due=dueList();
+  document.getElementById("alerts").innerHTML=due.length
+    ?`<div class="alert"><span>⚠</span><div><b>${due.length} thing${due.length>1?"s":""} to check.</b><br>
+       ${due.slice(0,3).map(d=>`${d.a.name} (${d.a.tag}) — ${d.txt}.`).join("<br>")}</div></div>`
+    :`<div class="alert good"><span>✓</span><div>Nothing due this week.</div></div>`;
+  document.getElementById("filters").innerHTML=[["all","All"],["cow","Cattle"],["goat","Goats"],["hen","Poultry"],["female","Females"],["sale","For sale"]]
+    .map(([k,l])=>`<button class="chip" aria-pressed="${filter===k}" onclick="filter='${k}';renderHerd()">${l}</button>`).join("");
+  const rows=DB.filter(a=>filter==="all"||(filter==="sale"?a.forSale:filter==="female"?isFemale(a):a.species===filter));
+  document.getElementById("list").innerHTML=rows.map(a=>{
+    const w=last(a.weights),g=adg(a),ok=g>=NORM[a.species][0],pd=prodPerDay(a);
+    let badge="";
+    if(a.repro&&a.repro.state==="pregnant")badge=`<span class="badge b-preg">pregnant</span>`;
+    else if(a.repro&&a.repro.state==="lactating")badge=`<span class="badge b-milk">${fmt(pd)}L/day</span>`;
+    else if(a.repro&&a.repro.state==="laying")badge=`<span class="badge b-egg">${Math.round(pd)} eggs/day</span>`;
+    if(a.forSale)badge+=` <span class="badge b-sale">${taka(a.price)}</span>`;
+    return `<button class="row" onclick="openAnimal(${a.id})">
+      <div class="avatar">${GLYPH[a.species]}</div>
+      <div class="rowmain"><div class="rowname">${a.name}<span class="tagpill">${a.tag}</span>${badge}</div>
+        <div class="rowmeta">${a.breed} · ${age(a.dob)} · feed ${taka(feedPerDay(a))}/day</div></div>
+      <div class="kg"><b>${fmt(w[1])}kg</b><span class="${ok?"":"flat"}">${g>0?"+":""}${Math.round(g*1000)/1000}/day</span></div></button>`;}).join("");
+}
+
+/* DETAIL */
+function openAnimal(id){current=DB.find(a=>a.id===id);tab="growth";go("animal");renderDetail();}
+function setTab(t){tab=t;renderDetail();}
+function renderDetail(){
+  const a=current,w=last(a.weights),g=adg(a),pd=prodPerDay(a);
+  const tabs=[["growth","Growth"],["feed","Feed & cost"]]
+    .concat(isFemale(a)?[["prod",a.species==="hen"?"Eggs":"Milk & calves"]]:[])
+    .concat([["health","Health"],["money","Profit"]]);
+  document.getElementById("detail").innerHTML=`
+   <div class="tagcard"><div class="inner">
+     <div class="qrbox">${qrSVG(qrURL(a),96)}</div>
+     <div><div class="tagid">${a.tag}</div><div class="tagname">${a.name} · ${GLYPH[a.species]} ${a.breed}</div>
+       <div class="tagfacts">${a.sex} · ${age(a.dob)} · ${fmt(w[1])} kg${a.repro&&a.repro.state==="pregnant"?"<br>Pregnant, due "+dshort(dueDate(a)):""}</div></div>
+   </div>
+   <div class="tagacts"><button class="btn-dark" onclick="shareSheet()">Share QR</button>
+     <button class="btn-ghost" onclick="toast('Sent to printer')">Print</button>
+     <button class="btn-ghost" onclick="openBuyer(${a.id})">Buyer view</button></div></div>
+   <div class="tabs">${tabs.map(([k,l])=>`<button aria-pressed="${tab===k}" onclick="setTab('${k}')">${l}</button>`).join("")}</div>
+   <div id="tabbody">${tabBody(a,g,pd)}</div>`;}
+
+function tabBody(a,g,pd){
+  const w=last(a.weights),first=a.weights[0],ok=g>=NORM[a.species][0];
+  if(tab==="growth")return `
+   <section class="block"><div class="blockhead"><h3>Weight</h3><button onclick="weighSheet()">Add weight</button></div>
+     ${lineChart(a)}<div class="legend"><span><i></i>Your animal</span><span><i class="band"></i>Normal range</span></div>
+     <div class="gains"><div class="gain"><b>${fmt(w[1])} kg</b><span>on ${dshort(w[0])}</span></div>
+       <div class="gain"><b>${g>0?"+":""}${Math.round(g*1000)/1000} kg</b><span>per day</span></div>
+       <div class="gain"><b>+${fmt(w[1]-first[1])} kg</b><span>since ${dshort(first[0])}</span></div></div>
+     ${ok?"":`<div class="alert" style="margin:11px 0 0"><span>↓</span><div>Gaining below the normal range. Check feed quantity and worming.</div></div>`}
+   </section>
+   <section class="block"><div class="blockhead"><h3>Photo each month</h3><button onclick="toast('Camera would open here')">Add photo</button></div>
+     <div class="months">${a.photos.slice(-7).map(m=>`<div class="month" onclick="toast('${mshort(m)} photo opens full screen')">${GLYPH[a.species]}<span>${mshort(m)}</span></div>`).join("")}
+     <div class="month empty" onclick="toast('Camera would open here')">＋</div></div></section>`;
+
+  if(tab==="feed"){const f30=feedCost(a),perDay=feedPerDay(a),cpk=costPerKg(a);
+    const byItem={};within(a.feed,30).forEach(r=>byItem[r[1]]=(byItem[r[1]]||0)+r[3]);
+    const mxv=Math.max(...Object.values(byItem),1);
+    return `<section class="block"><div class="blockhead"><h3>Feed given</h3><button onclick="feedSheet()">Add feed</button></div>
+      <div class="gains"><div class="gain"><b>${taka(perDay)}</b><span>per day</span></div>
+        <div class="gain"><b>${taka(f30)}</b><span>last 30 days</span></div>
+        <div class="gain"><b>${cpk?taka(cpk):"—"}</b><span>cost per kg of gain</span></div></div>
+      <div class="bars" style="margin-top:12px">${Object.entries(byItem).map(([k,v])=>{
+        const bn=(FEEDS.find(f=>f[0]===k)||["","",0])[1];
+        return `<div class="bar"><span class="nm">${k}<br><bn style="font-size:10.5px">${bn}</bn></span>
+          <span class="track"><span class="fill out" style="width:${v/mxv*100}%"></span></span><span class="v">${taka(v)}</span></div>`;}).join("")}</div>
+      ${cpk?`<p class="hint" style="margin-top:10px">${a.species==="cow"?"Above ৳260 per kg of gain, fattening usually stops paying at current beef rates.":a.species==="goat"?"Black Bengal goats normally stay under ৳220 per kg of gain on grass and bran.":"Layer flocks are judged on feed cost per egg, shown in the Eggs tab."}</p>`:""}
+      </section>
+      <section class="block"><div class="blockhead"><h3>Recent entries</h3></div>
+        <ul class="log">${within(a.feed,7).slice(0,8).map(r=>{const bn=(FEEDS.find(f=>f[0]===r[1])||["","",0])[1];
+          return `<li><time>${dshort(r[0])}</time><div><b>${r[1]} <bn style="font-weight:400;color:var(--soft)">${bn}</bn></b><em>${r[2]} kg</em></div><span class="amt out">−${taka(r[3])}</span></li>`;}).join("")}</ul></section>`;}
+
+  if(tab==="prod"){const r=a.repro||{state:"dry",offspring:[]},u=unit(a),dd=dueDate(a);
+    const eggFeed=a.species==="hen"&&pd?feedPerDay(a)/pd:0;
+    return `<section class="block"><div class="blockhead"><h3>${a.species==="hen"?"Eggs collected":"Milk collected"}</h3><button onclick="prodSheet()">Add today</button></div>
+      ${pd?barChart(a)+`<div class="gains">
+        <div class="gain"><b>${fmt(pd)} ${u==="eggs"?"eggs":"L"}</b><span>per day average</span></div>
+        <div class="gain"><b>${taka(pd*rate(a))}</b><span>income per day at ${taka(rate(a))}/${u==="eggs"?"egg":"L"}</span></div>
+        <div class="gain"><b>${eggFeed?taka(eggFeed):taka(feedPerDay(a)/(pd||1))}</b><span>feed cost per ${u==="eggs"?"egg":"litre"}</span></div></div>`
+       :`<div class="empty"><b>Nothing recorded yet</b>Add today's ${u} and the chart starts from tomorrow.</div>`}
+      </section>
+      <section class="block"><div class="blockhead"><h3>Breeding</h3><button onclick="reproSheet()">Update status</button></div>
+        <div class="rowmeta" style="font-size:13.5px;color:var(--ink)">
+          ${r.state==="pregnant"?`<b>Pregnant.</b> Mated ${dshort(r.mated)}, expected to deliver <b>${dshort(dd)}</b> — ${Math.round(days(TODAY,dd))} days away.
+            <br><span style="color:var(--soft)">Increase concentrate in the last month and keep her separate before delivery.</span>`
+           :r.state==="lactating"?`<b>In milk.</b> Delivered ${dshort(r.calved)}. Mated again ${dshort(r.mated)}, so a check is due around ${dshort(new Date(new Date(r.mated).getTime()+60*864e5).toISOString().slice(0,10))}.`
+           :r.state==="laying"?`<b>Laying.</b> 60 birds, ${Math.round(pd)} eggs a day, which is ${Math.round(pd/60*100)} percent lay rate.`
+           :`<b>Not pregnant.</b> Record the mating date and the delivery date is calculated for you.`}
+        </div>
+        ${r.offspring&&r.offspring.length?`<ul class="log" style="margin-top:10px">${r.offspring.map(o=>
+          `<li><time>${dshort(o.dob)}</time><div><b>${o.name} <span class="tagpill">${o.tag}</span></b><em>born here, own record</em></div></li>`).join("")}</ul>`
+          :`<p class="hint" style="margin-top:10px">No offspring recorded. A calf or kid born here gets its own tag and links back to the mother.</p>`}
+      </section>`;}
+
+  if(tab==="health")return `<section class="block"><div class="blockhead"><h3>Vaccines and treatment</h3><button onclick="toast('Health form opens here')">Add record</button></div>
+    <ul class="log">${a.health.slice().reverse().map(h=>{const m=/Next due (\d{4}-\d{2}-\d{2})/.exec(h[3]||"");
+      return `<li><time>${dshort(h[0])}</time><div><b>${h[1]}: ${h[2]}</b>${h[3]?`<em class="${m&&days(TODAY,m[1])<=10?"due":""}">${h[3]}</em>`:""}</div>
+      ${h[4]?`<span class="amt out">−${taka(h[4])}</span>`:""}</li>`;}).join("")}</ul>
+    <div class="gains"><div class="gain"><b>${taka(medCost(a,365))}</b><span>medicine spent this year</span></div>
+      <div class="gain"><b>${a.health.filter(h=>h[1]==="Vaccine").length}</b><span>vaccines given</span></div></div></section>`;
+
+  /* money tab */
+  const f30=feedCost(a),m30=medCost(a),inc=income(a),net=inc-f30-m30;
+  const held=a.buy?days(a.buy.date,TODAY):days(a.weights[0][0],TODAY);
+  const totalFeed=feedPerDay(a)*held,spent=(a.buy?a.buy.price:0)+totalFeed+medCost(a,3650);
+  return `<section class="block"><div class="blockhead"><h3>This animal, last 30 days</h3></div>
+    <div class="bars">
+      <div class="bar"><span class="nm">Feed</span><span class="track"><span class="fill out" style="width:${Math.min(100,f30/Math.max(f30,inc,1)*100)}%"></span></span><span class="v">−${taka(f30)}</span></div>
+      <div class="bar"><span class="nm">Medicine</span><span class="track"><span class="fill out" style="width:${Math.min(100,m30/Math.max(f30,inc,1)*100)}%"></span></span><span class="v">−${taka(m30)}</span></div>
+      <div class="bar"><span class="nm">${a.species==="hen"?"Eggs":"Milk"}</span><span class="track"><span class="fill" style="width:${Math.min(100,inc/Math.max(f30,inc,1)*100)}%"></span></span><span class="v">+${taka(inc)}</span></div>
+    </div>
+    <div class="gains"><div class="gain"><b style="color:${net>=0?"var(--grass)":"var(--alert)"}">${net>=0?"+":"−"}${taka(Math.abs(net))}</b><span>net for the month</span></div>
+      <div class="gain"><b>${Math.round(held)} days</b><span>${a.buy?"since you bought":"on record"}</span></div></div>
+    </section>
+    <section class="block"><div class="blockhead"><h3>If you sell</h3></div>
+      <ul class="log">
+        ${a.buy?`<li><time>${dshort(a.buy.date)}</time><div><b>Buying price</b><em>paid at purchase</em></div><span class="amt out">−${taka(a.buy.price)}</span></li>`:
+          `<li><time>—</time><div><b>Born on the farm</b><em>no buying cost</em></div><span class="amt">৳0</span></li>`}
+        <li><time>${Math.round(held)}d</time><div><b>Feed so far</b><em>${taka(feedPerDay(a))} per day</em></div><span class="amt out">−${taka(totalFeed)}</span></li>
+        <li><time>—</time><div><b>Medicine and vaccine</b></div><span class="amt out">−${taka(medCost(a,3650))}</span></li>
+        ${inc?`<li><time>30d</time><div><b>${a.species==="hen"?"Egg":"Milk"} income so far</b><em>estimated at today's rate</em></div><span class="amt in">+${taka(income(a)*Math.max(1,held/30))}</span></li>`:""}
+      </ul>
+      <div class="gains"><div class="gain"><b>${taka(spent)}</b><span>total cost in this animal</span></div>
+        <div class="gain"><b>${taka(spent/fmt(last(a.weights)[1]))}</b><span>per kg live weight</span></div></div>
+      ${a.forSale?`<p class="hint" style="margin-top:10px">Listed at <b style="color:var(--ink)">${taka(a.price)}</b>. That leaves
+        <b style="color:${a.price-spent>=0?"var(--grass)":"var(--alert)"}">${taka(a.price-spent)}</b> after everything you have put in.</p>
+        <div class="sellacts"><button onclick="sellSheet()">Change price</button><button onclick="unlist(${a.id})">Remove listing</button></div>`
+       :`<div class="sellacts"><button class="primary" onclick="sellSheet()">List for sale</button></div>`}
+    </section>`;}
+
+/* MONEY */
+function renderMoney(){
+  const feed=DB.reduce((s,a)=>s+feedPerDay(a)*30,0),med=DB.reduce((s,a)=>s+medCost(a),0);
+  const milkL=DB.reduce((s,a)=>s+(a.species!=="hen"?prodPerDay(a):0),0)*30;
+  const eggN=DB.reduce((s,a)=>s+(a.species==="hen"?prodPerDay(a):0),0)*30;
+  const inc=milkL*RATE.milk+eggN*RATE.egg,net=inc-feed-med;
+  const mx=Math.max(...DB.map(a=>feedPerDay(a)*30));
+  document.getElementById("money").innerHTML=`
+    <div class="money"><div class="cap">Last 30 days, all animals</div>
+      <div class="big" style="color:${net>=0?"#9BD3AE":"#F0A896"}">${net>=0?"+":"−"}${taka(Math.abs(net))}</div>
+      <div class="cap">income ${taka(inc)} minus costs ${taka(feed+med)}</div>
+      <div class="split">
+        <div><b>${taka(feed)}</b><span>feed</span></div>
+        <div><b>${taka(med)}</b><span>medicine</span></div>
+        <div><b>${Math.round(milkL)}L</b><span>milk sold</span></div>
+        <div><b>${Math.round(eggN)}</b><span>eggs</span></div></div></div>
+
+    <section class="block"><div class="blockhead"><h3>Feed cost per animal</h3><button onclick="feedSheet(true)">Add feed</button></div>
+      <div class="bars">${DB.slice().sort((a,b)=>feedPerDay(b)-feedPerDay(a)).map(a=>
+        `<div class="bar"><span class="nm">${a.name}</span><span class="track"><span class="fill out" style="width:${feedPerDay(a)*30/mx*100}%"></span></span>
+          <span class="v">${taka(feedPerDay(a)*30)}</span></div>`).join("")}</div>
+      <p class="hint" style="margin-top:8px">Feed is ${Math.round(feed/(feed+med)*100)} percent of what the farm spent this month.</p></section>
+
+    <section class="block"><div class="blockhead"><h3>Which animals earn</h3></div>
+      <ul class="log">${DB.map(a=>{const n=income(a)-feedCost(a)-medCost(a);
+        return {a,n};}).sort((x,y)=>y.n-x.n).map(({a,n})=>
+        `<li><time>${a.tag.slice(0,2)}</time><div><b>${a.name}</b><em>${a.repro&&a.repro.state==="lactating"?fmt(prodPerDay(a))+" L/day":
+          a.repro&&a.repro.state==="laying"?Math.round(prodPerDay(a))+" eggs/day":
+          a.repro&&a.repro.state==="pregnant"?"pregnant, no income yet":"growing for meat"}</em></div>
+        <span class="amt ${n>=0?"in":"out"}">${n>=0?"+":"−"}${taka(Math.abs(n))}</span></li>`).join("")}</ul>
+      <p class="hint" style="margin-top:8px">Animals being fattened show a loss every month and pay back once, at sale. Milk and egg animals should stay positive.</p></section>
+
+    <section class="block"><div class="blockhead"><h3>Feed prices used</h3><button onclick="toast('Prices editable per farm')">Edit</button></div>
+      <ul class="log">${FEEDS.slice(0,6).map(f=>`<li><div><b>${f[0]} <bn style="font-weight:400;color:var(--soft)">${f[1]}</bn></b></div><span class="amt">${taka(f[2])}/kg</span></li>`).join("")}</ul>
+      <p class="hint" style="margin-top:6px">Change these when the bazar rate changes and every past calculation stays as it was.</p></section>`;}
+
+/* MARKET + BUYER */
+function renderMarket(){const items=DB.filter(a=>a.forSale);
+  document.getElementById("market").innerHTML=items.length?items.map(a=>{
+    const w=last(a.weights),spent=(a.buy?a.buy.price:0)+feedPerDay(a)*(a.buy?days(a.buy.date,TODAY):days(a.weights[0][0],TODAY))+medCost(a,3650);
+    return `<div class="sellcard"><div class="pic">${GLYPH[a.species]}<div class="price">${taka(a.price)}</div></div>
+      <div class="sellbody"><div class="rowname">${a.name}<span class="tagpill">${a.tag}</span></div>
+        <div class="rowmeta">${a.breed} · ${a.sex} · ${age(a.dob)}<br>${fmt(w[1])} kg on ${dshort(w[0])} · gaining ${Math.round(adg(a)*1000)/1000} kg/day</div>
+        <div class="verified">✓ ${a.weights.length} weigh-ins · ${a.health.filter(h=>h[1]==="Vaccine").length} vaccines · ${a.photos.length} monthly photos</div>
+        <p class="hint" style="margin:8px 0 0">Your cost so far ${taka(spent)}. Profit at this price ${taka(a.price-spent)}. <b>Buyers do not see this line.</b></p>
+        <div class="sellacts"><button class="primary" onclick="openBuyer(${a.id})">Buyer page</button>
+          <button onclick="current=DB.find(x=>x.id===${a.id});shareSheet()">Share QR</button></div>
+      </div></div>`;}).join(""):`<div class="empty"><b>Nothing listed</b>Open an animal, go to Profit, and choose List for sale.</div>`;}
+
+function openBuyer(id){current=DB.find(a=>a.id===id);lastScreen=cur;go("buyer");const a=current,w=last(a.weights);
+  const pd=prodPerDay(a),r=a.repro;
+  document.getElementById("buyer").innerHTML=`
+   <div class="tagcard"><div class="inner"><div class="qrbox">${qrSVG(qrURL(a),96)}</div>
+     <div><div class="tagid">${a.tag}</div><div class="tagname">${a.name} · ${a.breed}</div>
+     <div class="tagfacts">${a.sex} · ${age(a.dob)} · ${fmt(w[1])} kg${a.forSale?"<br>Asking "+taka(a.price):""}</div></div></div></div>
+   <section class="block"><div class="blockhead"><h3>Weight history</h3></div>${lineChart(a)}
+     <div class="gains"><div class="gain"><b>${fmt(w[1])} kg</b><span>weighed ${dshort(w[0])}</span></div>
+       <div class="gain"><b>${a.weights.length}</b><span>weigh-ins logged</span></div>
+       <div class="gain"><b>${age(a.dob)}</b><span>age</span></div></div></section>
+   ${isFemale(a)&&(pd||(r&&r.offspring.length))?`<section class="block"><div class="blockhead"><h3>Production</h3></div>
+     <div class="gains">${pd?`<div class="gain"><b>${fmt(pd)} ${unit(a)==="eggs"?"eggs":"L"}</b><span>per day, last week</span></div>`:""}
+       ${r&&r.offspring.length?`<div class="gain"><b>${r.offspring.length}</b><span>${a.species==="cow"?"calves":"kids"} born here</span></div>`:""}
+       ${r&&r.state==="pregnant"?`<div class="gain"><b>${dshort(dueDate(a))}</b><span>expected delivery</span></div>`:""}</div></section>`:""}
+   <section class="block"><div class="blockhead"><h3>Photos by month</h3></div>
+     <div class="months">${a.photos.map(m=>`<div class="month">${GLYPH[a.species]}<span>${mshort(m)}</span></div>`).join("")}</div></section>
+   <section class="block"><div class="blockhead"><h3>Vaccines and treatment</h3></div>
+     <ul class="log">${a.health.slice().reverse().map(h=>`<li><time>${dshort(h[0])}</time><div><b>${h[1]}: ${h[2]}</b>${h[3]?`<em>${h[3]}</em>`:""}</div></li>`).join("")}</ul></section>
+   <section class="block"><div class="blockhead"><h3>Seller</h3></div>
+     <div class="rowmeta" style="font-size:13px">Rahima Khatun · Trishal, Mymensingh · 6 animals on record since January 2026</div>
+     <div class="sellacts"><button class="primary" onclick="toast('Dialling the farmer')">Call</button>
+       <button onclick="toast('WhatsApp opens')">WhatsApp</button></div></section>`;}
+
+/* SHEETS */
+const sheet=document.getElementById("sheet"),veil=document.getElementById("veil");
+function openSheet(h){sheet.innerHTML='<div class="grabber"></div>'+h;sheet.classList.add("on");veil.classList.add("on");}
+function closeSheet(){sheet.classList.remove("on");veil.classList.remove("on");}
+let feedPick=0;
+function feedSheet(fromMoney){ if(fromMoney&&!current)current=DB[0];
+  const a=current;
+  openSheet(`<h3>Feed for ${a.name}</h3><p class="hint">Tap what you gave. Cost is worked out from your bazar rates.</p>
+   <div class="quick">${FEEDS.map((f,i)=>`<button onclick="pickFeed(${i})" ${feedPick===i?'style="border-color:var(--ink);background:#fff"':""}>
+     <b>${f[0]}</b><bn style="font-size:11px">${f[1]}</bn><small>${taka(f[2])}/kg</small></button>`).join("")}</div>
+   <div class="two"><div><label class="f" for="fd-kg">Quantity (kg)</label><input class="f-in" id="fd-kg" type="number" value="${FEEDS[feedPick][3]}"></div>
+     <div><label class="f">Cost</label><div class="f-in" id="fd-cost" style="background:var(--paper)">${taka(FEEDS[feedPick][2]*FEEDS[feedPick][3])}</div></div></div>
+   <button class="cta" onclick="saveFeed()">Save feed entry</button>`);
+  const k=document.getElementById("fd-kg");
+  k.oninput=()=>document.getElementById("fd-cost").textContent=taka((parseFloat(k.value)||0)*FEEDS[feedPick][2]);}
+function pickFeed(i){feedPick=i;feedSheet();}
+function saveFeed(){const kg=parseFloat(document.getElementById("fd-kg").value)||0;
+  if(!kg){toast("Enter a quantity");return;}
+  current.feed.unshift([TODAY,FEEDS[feedPick][0],kg,Math.round(kg*FEEDS[feedPick][2])]);
+  closeSheet();renderDetail();renderHerd();renderMoney();toast("Feed saved");}
+function prodSheet(){const a=current,u=unit(a);
+  openSheet(`<h3>${u==="eggs"?"Eggs collected today":"Milk collected today"}</h3>
+   <p class="hint">Average this week is ${fmt(prodPerDay(a))} ${u} a day, worth ${taka(prodPerDay(a)*rate(a))}.</p>
+   <label class="f" for="pr-v">${u==="eggs"?"Number of eggs":"Litres"}</label>
+   <input class="f-in" id="pr-v" type="number" inputmode="decimal" value="${fmt(prodPerDay(a))||""}">
+   <button class="cta" onclick="saveProd()">Save</button>`);}
+function saveProd(){const v=parseFloat(document.getElementById("pr-v").value);
+  if(!v&&v!==0){toast("Enter a number");return;}
+  current.prod=current.prod.filter(r=>r[0]!==TODAY);current.prod.unshift([TODAY,v]);
+  closeSheet();renderDetail();renderHerd();renderMoney();toast("Saved");}
+function reproSheet(){const a=current,r=a.repro||{state:"dry",offspring:[]};
+  openSheet(`<h3>Breeding status</h3><p class="hint">Delivery date is calculated automatically — ${GEST[a.species]} days for ${a.species==="cow"?"cattle":"goats"}.</p>
+   <label class="f">Status now</label>
+   <div class="segment" id="rp-seg">${[["dry","Not pregnant"],["pregnant","Pregnant"],["lactating",a.species==="hen"?"Laying":"In milk"]]
+     .map(([k,l])=>`<button aria-pressed="${r.state===k||(k==="lactating"&&r.state==="laying")}" onclick="pickRepro('${k}')">${l}</button>`).join("")}</div>
+   <label class="f" for="rp-date">Mating date <bn>(প্রজননের তারিখ)</bn></label>
+   <input class="f-in" id="rp-date" type="date" value="${r.mated||""}">
+   <p class="hint" id="rp-out" style="margin-top:8px">${r.mated?"Expected delivery "+dshort(dueDate(a)):"Pick a date to see the delivery date."}</p>
+   <button class="cta" onclick="saveRepro()">Save status</button>`);
+  document.getElementById("rp-date").oninput=e=>{const d=e.target.value;
+    document.getElementById("rp-out").textContent=d?"Expected delivery "+dshort(new Date(new Date(d).getTime()+GEST[a.species]*864e5)):"";};}
+let reproPick=null;
+function pickRepro(k){reproPick=k;document.querySelectorAll("#rp-seg button").forEach(b=>b.setAttribute("aria-pressed",false));
+  event.target.setAttribute("aria-pressed",true);}
+function saveRepro(){const a=current,d=document.getElementById("rp-date").value;
+  a.repro=a.repro||{offspring:[]};if(reproPick)a.repro.state=reproPick==="lactating"&&a.species==="hen"?"laying":reproPick;
+  if(d)a.repro.mated=d;reproPick=null;closeSheet();renderDetail();renderHerd();toast("Status updated");}
+function weighSheet(){const w=last(current.weights);
+  openSheet(`<h3>Weight for ${current.name}</h3><p class="hint">Last was ${fmt(w[1])} kg on ${dshort(w[0])}.</p>
+   <label class="f" for="w-kg">Weight in kg</label><input class="f-in" id="w-kg" type="number" inputmode="decimal" placeholder="${fmt(w[1]*1.05)}">
+   <button class="cta" onclick="saveWeight()">Save weight</button>`);}
+function saveWeight(){const v=parseFloat(document.getElementById("w-kg").value);if(!v){toast("Enter a weight");return;}
+  current.weights.push([TODAY,v]);closeSheet();renderDetail();renderHerd();toast("Weight saved");}
+function sellSheet(){openSheet(`<h3>${current.forSale?"Change price":"List "+current.name+" for sale"}</h3>
+  <p class="hint">Your cost stays private. The buyer sees only the record.</p>
+  <label class="f" for="p-v">Asking price <bn>(দাম)</bn></label>
+  <input class="f-in" id="p-v" type="number" inputmode="numeric" value="${current.price||""}" placeholder="${current.species==="cow"?"150000":"18000"}">
+  <button class="cta" onclick="saveSell()">${current.forSale?"Update price":"Put on sell page"}</button>`);}
+function saveSell(){const v=parseInt(document.getElementById("p-v").value,10);if(!v){toast("Enter a price");return;}
+  current.price=v;current.forSale=true;closeSheet();renderDetail();renderHerd();renderMarket();toast("Listed for sale");}
+function unlist(id){const a=DB.find(x=>x.id===id);a.forSale=false;a.price=null;renderDetail();renderHerd();renderMarket();toast("Listing removed");}
+function shareSheet(){const a=current;
+  openSheet(`<h3>Share ${a.tag}</h3><p class="hint">The buyer opens ${qrURL(a)}. No app, no account.</p>
+   <div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;gap:14px;align-items:center">
+     <div class="qrbox" style="width:92px;height:92px;border:1px solid var(--line)">${qrSVG(qrURL(a),92)}</div>
+     <div><div style="font-weight:700">${a.name}</div><div class="rowmeta">${a.breed} · ${fmt(last(a.weights)[1])} kg${a.forSale?" · "+taka(a.price):""}</div></div></div>
+   <div class="sharelist"><button onclick="toast('Shared on WhatsApp')"><b>✆</b>WhatsApp</button>
+     <button onclick="toast('Link copied')"><b>⧉</b>Copy link</button>
+     <button onclick="toast('QR image saved')"><b>↓</b>Save QR</button>
+     <button onclick="toast('Sent to printer')"><b>⎙</b>Print</button></div>`);}
+
+function saveAnimal(){const name=document.getElementById("n-name").value.trim()||"Unnamed";
+  const kg=parseFloat(document.getElementById("n-kg").value)||(addSpecies==="cow"?40:addSpecies==="goat"?8:.5);
+  const sex=document.getElementById("n-sex").value,pre={cow:"CW",goat:"GT",hen:"HN"}[addSpecies];
+  const buy=parseInt(document.getElementById("n-buy").value,10);
+  const a={id:Date.now(),name,tag:pre+"-"+String(300+DB.length*7).padStart(4,"0"),species:addSpecies,
+    breed:document.getElementById("n-breed").value.trim()||"Not recorded",sex,
+    dob:document.getElementById("n-dob").value||"2026-03-01",buy:buy?{date:TODAY,price:buy}:null,
+    forSale:false,price:null,repro:sex==="Female"?{state:addSpecies==="hen"?"laying":"dry",mated:null,calved:null,offspring:[]}:null,
+    weights:[[TODAY,kg]],photos:["2026-09"],health:[],feed:[],prod:[]};
+  DB.push(a);["n-name","n-breed","n-dob","n-kg","n-buy"].forEach(i=>document.getElementById(i).value="");
+  renderHerd();renderMoney();openAnimal(a.id);toast(a.tag+" created with QR");}
+
+function scanDemo(){openBuyer((DB.find(a=>a.forSale)||DB[0]).id);toast("Scanned tag");}
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("on");
+  clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove("on"),1900);}
+function go(s){cur=s;document.querySelectorAll(".screen").forEach(e=>e.classList.remove("on"));
+  document.getElementById("s-"+s).classList.add("on");
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.s===s));
+  document.getElementById("fab").style.display=(s==="herd"||s==="sell")?"block":"none";
+  document.querySelector("main").scrollTop=0;closeSheet();
+  if(s==="sell")renderMarket();if(s==="money")renderMoney();}
+
+document.getElementById("n-species").innerHTML=[["cow","🐄 Cattle"],["goat","🐐 Goat"],["hen","🐔 Poultry"]]
+ .map(([k,l])=>`<button aria-pressed="${addSpecies===k}" onclick="addSpecies='${k}';document.querySelectorAll('#n-species button').forEach(b=>b.setAttribute('aria-pressed',false));this.setAttribute('aria-pressed',true)">${l}</button>`).join("");
+renderHerd();renderMarket();renderMoney();
+</script>

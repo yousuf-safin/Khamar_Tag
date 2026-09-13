@@ -1,0 +1,43 @@
+@import "tailwindcss";
+@config "../../tailwind.config.ts";
+
+/* Non-colour tokens. The palette lives in tailwind.config.ts. */
+:root {
+  --radius-row: 14px;
+  --radius-card: 14px;
+  --radius-tag: 18px;
+  --phone-width: 414px;
+}
+
+html,
+body {
+  margin: 0;
+  background: #dce3da;
+  color: #14261c;
+  font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+/* Bangla text keeps its own face wherever it appears inline. */
+.bn {
+  font-family: var(--font-siliguri), sans-serif;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2.5px solid #2e7d52;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
