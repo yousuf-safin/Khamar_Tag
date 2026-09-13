@@ -1,12 +1,35 @@
 """Everything the app exposes under /api/v1.
 
-Route modules are added here phase by phase; the router itself is mounted once
-in main.py so there is a single place to see the whole surface.
+The router is mounted once in main.py so there is a single place to read the
+whole surface. Order matters only for `public`, which must stay unauthenticated.
 """
 
 from fastapi import APIRouter
 
+from app.api.v1.routes import (
+    animals,
+    auth,
+    breeding,
+    feed,
+    health,
+    listings,
+    photos,
+    production,
+    public,
+    reports,
+    weights,
+)
+
 api_router = APIRouter()
 
-# Routes land here in phase 4: auth, animals, weights, feed, production,
-# health, breeding, photos, listings, reports, public.
+api_router.include_router(auth.router)
+api_router.include_router(animals.router)
+api_router.include_router(weights.router)
+api_router.include_router(feed.router)
+api_router.include_router(production.router)
+api_router.include_router(health.router)
+api_router.include_router(breeding.router)
+api_router.include_router(photos.router)
+api_router.include_router(listings.router)
+api_router.include_router(reports.router)
+api_router.include_router(public.router)

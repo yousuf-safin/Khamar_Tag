@@ -3,15 +3,15 @@
 import asyncio
 from logging.config import fileConfig
 
-from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
+# Importing app.models registers every table on Base.metadata.
+import app.models  # noqa: F401
+from alembic import context
 from app.core.config import settings
-
-# Importing the models package registers every table on Base.metadata.
-from app.models.base import Base  # noqa: F401
+from app.models.base import Base
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.database_url)
