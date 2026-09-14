@@ -125,6 +125,27 @@ under `apps/api/media/` and is what development and a single VPS both use;
 visible. Photos are small, a VPS disk is cheaper, and the decision is one line
 in `get_storage()` when that stops being true.
 
+## Connecting to Postgres
+
+`DATABASE_URL` is taken as a provider gives it and normalised in
+`core/config.py` rather than requiring a hand-edited URL:
+
+- `postgresql://` → `postgresql+asyncpg://`.
+- `sslmode` and `channel_binding` are stripped from the query string and
+  re-expressed as asyncpg connect arguments. asyncpg raises `TypeError` on
+  both. Note that dropping `channel_binding=require` means SCRAM still
+  authenticates but binding is not enforced client-side.
+- A `-pooler` host is PgBouncer in transaction mode, so
+  `prepared_statement_cache_size=0` is set. Server-side prepared statements do
+  not survive a pooler that hands the next query to a different backend.
+
+`pool_pre_ping` and `pool_recycle=300` cover the other half of serverless: an
+idle branch suspends and its connections go away, and a stale connection should
+be a transparent reconnect rather than an error the farmer sees.
+
+The engine and Alembic read the same normalised URL and the same connect
+arguments, so a migration cannot connect differently from the app.
+
 ## Testing
 
 `pytest` runs on SQLite through `aiosqlite` and needs nothing running. That is

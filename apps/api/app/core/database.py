@@ -7,9 +7,16 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from app.core.config import settings
 
 engine = create_async_engine(
-    settings.database_url,
+    # Normalised: see Settings.sqlalchemy_url. The driver arguments the URL
+    # cannot carry (SSL, the PgBouncer prepared-statement rule) come from
+    # db_connect_args.
+    settings.sqlalchemy_url,
     echo=False,
+    # A serverless Postgres suspends an idle branch and drops its connections.
+    # pre_ping turns the stale-connection error into a transparent reconnect.
     pool_pre_ping=True,
+    pool_recycle=300,
+    connect_args=settings.db_connect_args,
 )
 
 SessionLocal = async_sessionmaker(

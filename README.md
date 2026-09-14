@@ -40,6 +40,32 @@ Requirements: **Python 3.12**, **Node 20+**, **pnpm 9**, **Docker**.
 > (`brew services stop postgresql@16`) or point `DATABASE_URL` at whichever
 > server you mean.
 
+### Using a hosted Postgres instead of docker
+
+Put the provider's connection string in `apps/api/.env` **exactly as the
+dashboard gives it** and skip docker entirely:
+
+```
+DATABASE_URL=postgresql://user:pw@ep-xxxx-pooler.region.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+```
+
+The app normalises it (`app/core/config.py`): the scheme becomes
+`postgresql+asyncpg`, and `sslmode` / `channel_binding` — which libpq
+understands and asyncpg rejects outright — are turned into driver arguments
+rather than left in the URL to raise `TypeError`. A `-pooler` host is
+recognised as PgBouncer in transaction mode, so asyncpg's prepared-statement
+cache is switched off; without that, the second query on a reused connection
+fails.
+
+Then `make migrate && make seed`, and `make dev-api` / `make dev-web` instead
+of `make dev` (which would start a database you are not using).
+
+Two things to know about a serverless branch: it suspends when idle, so the
+first request afterwards waits for it to wake — hence `DB_CONNECT_TIMEOUT=30`
+and `pool_pre_ping`. And Neon currently provisions **PostgreSQL 18**, not the
+16 in `infra/docker-compose.yml`. The schema uses nothing version-specific and
+the full suite passes against both, but they are not the same server.
+
 ### Seeded farm
 
 `make seed` loads the prototype's six animals — Lalu, Kali, Shanti, Chotu,

@@ -2,11 +2,32 @@
 
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import parse_qsl, urlsplit, urlunsplit
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 API_DIR = Path(__file__).resolve().parents[2]
+
+# libpq understands these; asyncpg does not, and raises TypeError on each.
+# A connection string copied from Neon, Supabase or Heroku carries them, so we
+# read what they mean and drop them rather than making people hand-edit the URL.
+LIBPQ_ONLY_PARAMS = frozenset(
+    {
+        "sslmode",
+        "channel_binding",
+        "sslrootcert",
+        "sslcert",
+        "sslkey",
+        "connect_timeout",
+        "target_session_attrs",
+        "options",
+        "application_name",
+        "gssencmode",
+    }
+)
+
+SSL_REQUIRED_MODES = frozenset({"require", "verify-ca", "verify-full"})
 
 
 class Settings(BaseSettings):
@@ -36,6 +57,76 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    # Neon and friends suspend an idle branch; the first connection after that
+    # has to wait for it to wake, which is well past asyncpg's 60s default only
+    # in the worst case but comfortably past a short one.
+    db_connect_timeout: int = 30
+
+    @property
+    def _db_parts(self) -> tuple[str, dict[str, str]]:
+        """The URL split into (asyncpg URL, the libpq params we stripped off)."""
+        split = urlsplit(self.database_url)
+
+        # Only Postgres URLs are rewritten. Round-tripping anything else
+        # through urlunsplit is not safe: a host-less URL such as
+        # `sqlite+aiosqlite:///./dev.db` comes back with a slash missing.
+        if not split.scheme.startswith(("postgres", "postgresql")):
+            return self.database_url, {}
+
+        params = dict(parse_qsl(split.query))
+        scheme = "postgresql+asyncpg" if "+" not in split.scheme else split.scheme
+
+        kept = {k: v for k, v in params.items() if k not in LIBPQ_ONLY_PARAMS}
+        query = "&".join(f"{k}={v}" for k, v in kept.items())
+        return urlunsplit((scheme, split.netloc, split.path, query, "")), params
+
+    @property
+    def sqlalchemy_url(self) -> str:
+        """What the engine and Alembic should actually be given.
+
+        Accepts a connection string pasted straight from a provider dashboard:
+        `postgresql://…?sslmode=require` becomes `postgresql+asyncpg://…` with
+        the SSL requirement carried over into `db_connect_args` instead.
+        """
+        return self._db_parts[0]
+
+    @property
+    def is_postgres(self) -> bool:
+        return self.sqlalchemy_url.startswith("postgresql")
+
+    @property
+    def is_pooled_endpoint(self) -> bool:
+        """Neon's `-pooler` host is PgBouncer in transaction mode.
+
+        Server-side prepared statements do not survive that, so the asyncpg
+        cache has to be switched off — see `db_connect_args`.
+        """
+        host = urlsplit(self.sqlalchemy_url).hostname or ""
+        return "-pooler" in host or "pgbouncer" in host
+
+    @property
+    def db_connect_args(self) -> dict[str, object]:
+        """Driver arguments the URL could not carry."""
+        if not self.is_postgres:
+            return {}
+
+        _, params = self._db_parts
+        args: dict[str, object] = {"timeout": self.db_connect_timeout}
+
+        sslmode = params.get("sslmode")
+        if sslmode in SSL_REQUIRED_MODES:
+            # asyncpg takes the mode as a string and does the rest. Note that
+            # `channel_binding=require` is dropped: asyncpg still authenticates
+            # with SCRAM, it just cannot enforce binding from the client.
+            args["ssl"] = sslmode
+        elif sslmode is None and ".neon.tech" in (urlsplit(self.sqlalchemy_url).hostname or ""):
+            args["ssl"] = "require"
+
+        if self.is_pooled_endpoint:
+            args["prepared_statement_cache_size"] = 0
+
+        return args
 
     @property
     def media_path(self) -> Path:
