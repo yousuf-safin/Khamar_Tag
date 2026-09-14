@@ -28,7 +28,9 @@ export class ApiError extends Error {
 export function getToken(): string | null {
   if (typeof window === "undefined") return null;
   try {
-    return window.localStorage.getItem(TOKEN_KEY);
+    // An empty string is not a token. Returning it would send an empty
+    // Authorization header and, worse, satisfy the signed-in guard.
+    return window.localStorage.getItem(TOKEN_KEY) || null;
   } catch {
     return null;
   }

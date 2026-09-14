@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { AnimalRow } from "@/components/animal/AnimalRow";
 import { Screen, Title } from "@/components/layout/Phone";
-import { TopBar } from "@/components/layout/TopBar";
+import { AccountButton, TopBar } from "@/components/layout/TopBar";
 import { Alert, Empty, Skeleton } from "@/components/ui/Block";
 import { Chip, ChipRow } from "@/components/ui/Chip";
 import { StatStrip, StatTile } from "@/components/ui/StatTile";
@@ -40,7 +40,7 @@ export default function HerdPage() {
 
   return (
     <>
-      <TopBar />
+      <TopBar action={<AccountButton />} />
       <Screen>
         <Title sub={t("herd.sub")}>{t("herd.title")}</Title>
 
