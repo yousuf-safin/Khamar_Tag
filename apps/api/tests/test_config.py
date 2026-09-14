@@ -116,5 +116,5 @@ def test_a_direct_neon_host_keeps_the_cache():
 
 def test_the_connect_timeout_is_always_set():
     """A suspended serverless branch has to wake before it can answer."""
-    assert settings_for(NEON).db_connect_args["timeout"] == 30
-    assert settings_for(LOCAL).db_connect_args["timeout"] == 30
+    assert settings_for(NEON).db_connect_args["timeout"] == 10
+    assert settings_for(LOCAL).db_connect_args["timeout"] == 10

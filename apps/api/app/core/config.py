@@ -58,10 +58,34 @@ class Settings(BaseSettings):
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
 
-    # Neon and friends suspend an idle branch; the first connection after that
-    # has to wait for it to wake, which is well past asyncpg's 60s default only
-    # in the worst case but comfortably past a short one.
-    db_connect_timeout: int = 30
+    @property
+    def cors_origin_regex(self) -> str | None:
+        """In development, accept the same machine under any name or port.
+
+        `localhost:3000` and `127.0.0.1:3000` are different origins to a
+        browser, and Next also advertises a LAN address so the app can be
+        opened from a phone. Blocking those makes `fetch` throw, which the web
+        client can only report as "no connection" — a confusing way to say
+        "your origin is not on the allowlist". Production still uses the
+        explicit CORS_ORIGINS list and nothing else.
+        """
+        if self.environment != "development":
+            return None
+        return (
+            r"^http://("
+            r"localhost"
+            r"|127\.0\.0\.1"
+            r"|\[::1\]"
+            r"|10\.\d{1,3}\.\d{1,3}\.\d{1,3}"
+            r"|192\.168\.\d{1,3}\.\d{1,3}"
+            r"|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}"
+            r")(:\d+)?$"
+        )
+
+    # Per attempt, not per request — database.py retries across the host's
+    # other addresses. Short enough that a filtered or unroutable address is
+    # abandoned quickly, long enough for a suspended serverless branch to wake.
+    db_connect_timeout: int = 10
 
     @property
     def _db_parts(self) -> tuple[str, dict[str, str]]:
