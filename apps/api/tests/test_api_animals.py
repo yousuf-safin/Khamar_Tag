@@ -70,9 +70,10 @@ async def test_a_junk_token_is_rejected(client: AsyncClient):
 
 
 async def test_creating_an_animal_generates_a_tag(auth: AsyncClient, cow):
-    """Numbering starts at one per farm — the prototype's CW-0142 is seed data."""
-    assert cow["tag"] == "CW-0001"
-    assert cow["public_url"].endswith("/a/CW-0001")
+    """Numbering starts at one per farm: TK is "Trishal Khamar"'s own prefix,
+    suggested at registration (see services/tagging.py)."""
+    assert cow["tag"] == "TK-CW-0001"
+    assert cow["public_url"].endswith("/a/TK-CW-0001")
 
 
 async def test_tags_count_up_per_species(auth: AsyncClient, cow):
@@ -80,13 +81,13 @@ async def test_tags_count_up_per_species(auth: AsyncClient, cow):
     second_cow = await auth.post(
         "/animals", json={"name": "Kali", "species": "cow", "sex": "female"}
     )
-    assert goat.json()["tag"] == "GT-0001"
-    assert second_cow.json()["tag"] == "CW-0002"
+    assert goat.json()["tag"] == "TK-GT-0001"
+    assert second_cow.json()["tag"] == "TK-CW-0002"
 
 
 async def test_a_duplicate_tag_on_the_same_farm_is_refused(auth: AsyncClient, cow):
     res = await auth.post(
-        "/animals", json={"name": "Impostor", "species": "cow", "sex": "male", "tag": "CW-0001"}
+        "/animals", json={"name": "Impostor", "species": "cow", "sex": "male", "tag": "TK-CW-0001"}
     )
     assert res.status_code == 409
 
@@ -357,7 +358,7 @@ async def test_a_fattening_animal_is_flagged_so_the_ui_does_not_call_it_a_loss(
         json={"feed_item_id": feed_items["Rice bran"], "quantity_kg": "3"},
     )
     summary = (await auth.get("/reports/summary")).json()
-    line = next(a for a in summary["per_animal"] if a["tag"] == "CW-0001")
+    line = next(a for a in summary["per_animal"] if a["tag"] == "TK-CW-0001")
     assert line["is_fattening"] is True
     assert Decimal(line["net"]) < 0
 

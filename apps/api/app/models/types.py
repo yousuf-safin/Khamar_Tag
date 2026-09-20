@@ -5,10 +5,12 @@ and SQLite in the test suite: Postgres UUID and NUMERIC are both spelled
 differently there, so the choice is made per dialect at compile time.
 """
 
+import json
 import uuid
 from decimal import Decimal
 
-from sqlalchemy import CHAR, Numeric, String, TypeDecorator
+from sqlalchemy import CHAR, Numeric, String, Text, TypeDecorator
+from sqlalchemy.dialects.postgresql import ARRAY as PG_ARRAY
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 
 
@@ -81,6 +83,36 @@ class Quantity(TypeDecorator):
         if value is None:
             return None
         return Decimal(str(value))
+
+
+class StringArray(TypeDecorator):
+    """A list[str] as a Postgres text[], JSON-encoded text elsewhere.
+
+    Used for `farm_members.permissions`: a handful of short permission
+    tokens, never queried by individual element, so JSON-on-SQLite is a fine
+    trade for keeping the test suite dependency-free.
+    """
+
+    impl = Text
+    cache_ok = True
+
+    def load_dialect_impl(self, dialect):
+        if dialect.name == "postgresql":
+            return dialect.type_descriptor(PG_ARRAY(String))
+        return dialect.type_descriptor(Text())
+
+    def process_bind_param(self, value, dialect):
+        if value is None:
+            return None
+        value = list(value)
+        return value if dialect.name == "postgresql" else json.dumps(value)
+
+    def process_result_value(self, value, dialect):
+        if value is None:
+            return []
+        if dialect.name == "postgresql":
+            return list(value)
+        return json.loads(value) if value else []
 
 
 def enum_column(enum_cls, *, name: str, length: int):

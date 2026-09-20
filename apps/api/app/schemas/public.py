@@ -13,7 +13,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel
 
-from app.core.constants import ProductionKind, Sex, Species
+from app.core.constants import AnimalGroup, ProductionKind, Sex
 
 
 class PublicWeightPoint(BaseModel):
@@ -40,7 +40,15 @@ class PublicSeller(BaseModel):
 class PublicAnimal(BaseModel):
     tag: str
     name: str
-    species: Species
+    species: str  # species code, e.g. "cow"
+    # None of these are private — a species icon, group and normal gain band
+    # are catalogue reference data, not a farm's own numbers. Denormalized
+    # here so the buyer page (unauthenticated) doesn't need a second request
+    # against GET /species just to shade the weight chart's normal range.
+    species_icon: str | None = None
+    animal_group: AnimalGroup
+    normal_gain_low: Decimal
+    normal_gain_high: Decimal
     breed: str | None = None
     sex: Sex
     date_of_birth: date | None = None

@@ -8,7 +8,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel
 
-from app.core.constants import ProductionKind, Species
+from app.core.constants import ProductionKind
 
 
 class AnimalLine(BaseModel):
@@ -17,7 +17,7 @@ class AnimalLine(BaseModel):
     animal_id: uuid.UUID
     tag: str
     name: str
-    species: Species
+    species: str  # species code, e.g. "cow"
     feed_cost: Decimal
     medicine_cost: Decimal
     income: Decimal
@@ -69,6 +69,7 @@ class HerdStats(BaseModel):
     """The four tiles above the herd list."""
 
     animal_count: int
-    feed_cost_today: Decimal
+    # None for a member without finance.view — see api/v1/routes/reports.py.
+    feed_cost_today: Decimal | None = None
     milk_litres_today: Decimal
     egg_count_today: Decimal

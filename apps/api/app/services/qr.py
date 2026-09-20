@@ -11,17 +11,25 @@ import io
 import qrcode
 from qrcode.image.svg import SvgPathImage
 
-from app.core.constants import TAG_PREFIX, Species
+
+def build_tag(farm_prefix: str, species_prefix: str, sequence: int) -> str:
+    """RDF-CW-0042: the farm's own prefix, the species prefix, a sequence.
+
+    Older tags generated before a farm had its own prefix stay as they were
+    (e.g. the prototype's CW-0142) — see routes/animals.py and
+    services/tagging.py. Changing farm.tag_prefix later never rewrites them.
+    """
+    return f"{farm_prefix}-{species_prefix}-{sequence:04d}"
 
 
-def build_tag(species: Species, sequence: int) -> str:
-    """CW-0142, GT-0027, HN-0310 — the prototype's format, kept verbatim."""
-    return f"{TAG_PREFIX[Species(species)]}-{sequence:04d}"
+def next_sequence(existing_tags: list[str], farm_prefix: str, species_prefix: str) -> int:
+    """Highest number already used for this farm+species combination, plus one.
 
-
-def next_sequence(existing_tags: list[str], species: Species) -> int:
-    """Highest number already used for this species on this farm, plus one."""
-    prefix = TAG_PREFIX[Species(species)] + "-"
+    Tags from before the farm had a prefix (or from before this scheme
+    existed) simply don't match and are ignored — the new scheme starts
+    counting fresh rather than trying to graft onto an old numbering.
+    """
+    prefix = f"{farm_prefix}-{species_prefix}-"
     used = []
     for tag in existing_tags:
         if tag.startswith(prefix):

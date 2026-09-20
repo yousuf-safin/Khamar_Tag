@@ -18,8 +18,12 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.pool import StaticPool
 
 from app.api.deps import get_session, today
+from app.core.constants import BREED_SEED, PLAN_SEED, SPECIES_SEED
 from app.main import create_app
 from app.models.base import Base
+from app.models.breed import Breed
+from app.models.plan import Plan
+from app.models.species import Species
 
 # Every date in the fixtures is anchored here.
 TODAY = date(2026, 9, 10)
@@ -48,7 +52,52 @@ async def engine():
 
 @pytest_asyncio.fixture
 async def session_factory(engine):
-    return async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+    factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+    # The species/plans catalogues are seeded by the Alembic migration in
+    # production; the test suite bypasses Alembic (see module docstring), so
+    # seed them here instead — every animal-creation test resolves a species
+    # code against this table.
+    async with factory() as s:
+        species_by_code: dict[str, Species] = {}
+        for seed in SPECIES_SEED:
+            row = Species(
+                code=seed.code,
+                name_en=seed.name_en,
+                name_bn=seed.name_bn,
+                animal_group=seed.animal_group,
+                tag_prefix=seed.tag_prefix,
+                production_kind=seed.production_kind,
+                gestation_days=seed.gestation_days,
+                normal_gain_low=seed.normal_gain_low,
+                normal_gain_high=seed.normal_gain_high,
+                typical_unit=seed.typical_unit,
+                icon=seed.icon,
+                sort_order=seed.sort_order,
+            )
+            s.add(row)
+            species_by_code[seed.code] = row
+        await s.flush()
+        for breed in BREED_SEED:
+            s.add(
+                Breed(
+                    species_id=species_by_code[breed.species_code].id,
+                    name_en=breed.name_en,
+                    name_bn=breed.name_bn,
+                )
+            )
+        for plan in PLAN_SEED:
+            s.add(
+                Plan(
+                    code=plan.code,
+                    name=plan.name,
+                    max_members=plan.max_members,
+                    max_animals=plan.max_animals,
+                    price_bdt=plan.price_bdt,
+                    features=plan.features,
+                )
+            )
+        await s.commit()
+    return factory
 
 
 @pytest_asyncio.fixture

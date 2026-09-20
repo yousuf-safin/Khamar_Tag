@@ -1,7 +1,9 @@
 """Weight gain: how fast, and is that normal for the species.
 
-Everything here takes plain `(date, Decimal)` points rather than ORM rows, so
-the rules can be tested without a database and mirrored in the web client.
+Everything here takes plain `(date, Decimal)` points and a (low, high) gain
+band rather than ORM rows, so the rules can be tested without a database and
+mirrored in the web client. The band itself comes from the species' own
+`normal_gain_low`/`normal_gain_high` row, not a lookup table here.
 """
 
 from __future__ import annotations
@@ -11,7 +13,7 @@ from datetime import date
 from decimal import Decimal
 from typing import NamedTuple
 
-from app.core.constants import NORMAL_DAILY_GAIN, STALE_WEIGHT_DAYS, Species
+from app.core.constants import STALE_WEIGHT_DAYS
 
 ZERO = Decimal("0")
 GAIN_PLACES = Decimal("0.0001")
@@ -41,11 +43,6 @@ class GrowthSummary:
     needs_weighing: bool
 
 
-def normal_band(species: Species) -> tuple[Decimal, Decimal]:
-    """Healthy daily gain for the species, as (low, high) kg/day."""
-    return NORMAL_DAILY_GAIN[Species(species)]
-
-
 def sort_points(points: list[WeightPoint]) -> list[WeightPoint]:
     return sorted(points, key=lambda p: p.on)
 
@@ -65,11 +62,11 @@ def average_daily_gain(points: list[WeightPoint]) -> Decimal | None:
     return ((latest.kg - previous.kg) / Decimal(span)).quantize(GAIN_PLACES)
 
 
-def is_below_normal(species: Species, adg: Decimal | None) -> bool:
+def is_below_normal(normal_low: Decimal, adg: Decimal | None) -> bool:
     """Only a real, measured rate can be below normal — an unknown one is not a flag."""
     if adg is None:
         return False
-    return adg < normal_band(species)[0]
+    return adg < normal_low
 
 
 def total_gain(points: list[WeightPoint]) -> Decimal:
@@ -102,7 +99,10 @@ def needs_weighing(points: list[WeightPoint], today: date) -> bool:
 
 
 def band_projection(
-    species: Species, points: list[WeightPoint], today: date | None = None
+    normal_low: Decimal,
+    normal_high: Decimal,
+    points: list[WeightPoint],
+    today: date | None = None,
 ) -> tuple[Decimal, Decimal] | None:
     """Where a normal animal would be now, starting from the first weigh-in.
 
@@ -114,16 +114,17 @@ def band_projection(
     start = ordered[0]
     end_on = today or ordered[-1].on
     span = Decimal(max((end_on - start.on).days, 0))
-    low, high = normal_band(species)
-    return (start.kg + low * span, start.kg + high * span)
+    return (start.kg + normal_low * span, start.kg + normal_high * span)
 
 
 def summarise(
-    species: Species, points: list[WeightPoint], today: date | None = None
+    normal_low: Decimal,
+    normal_high: Decimal,
+    points: list[WeightPoint],
+    today: date | None = None,
 ) -> GrowthSummary:
     day = today or date.today()
     ordered = sort_points(points)
-    low, high = normal_band(species)
     adg = average_daily_gain(ordered)
     gap = days_since_weighing(ordered, day)
     return GrowthSummary(
@@ -134,9 +135,9 @@ def summarise(
         total_gain_kg=total_gain(ordered),
         days_on_record=weighed_span_days(ordered),
         adg=adg,
-        normal_low=low,
-        normal_high=high,
-        below_normal=is_below_normal(species, adg),
+        normal_low=normal_low,
+        normal_high=normal_high,
+        below_normal=is_below_normal(normal_low, adg),
         weigh_in_count=len(ordered),
         days_since_weighing=gap,
         needs_weighing=needs_weighing(ordered, day),

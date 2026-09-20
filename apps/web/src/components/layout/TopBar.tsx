@@ -32,9 +32,12 @@ export function AccountButton() {
 
   return (
     <div className="flex shrink-0 flex-col items-end gap-1">
-      {data?.farm ? (
-        <span className="text-soft max-w-[140px] truncate text-[11px]">{data.farm.name}</span>
-      ) : null}
+      <Link
+        href="/profile"
+        className="text-soft max-w-[140px] truncate text-[11px] no-underline hover:underline"
+      >
+        {data?.farm ? data.farm.name : t("office.profile")}
+      </Link>
       <button
         type="button"
         onClick={logout}

@@ -17,7 +17,6 @@ from app.core.constants import (
     AnimalStatus,
     BreedingState,
     ProductionKind,
-    Species,
 )
 from app.models.animal import Animal
 from app.services import breeding as breeding_svc
@@ -76,7 +75,7 @@ class AnimalSummary:
     animal_id: str
     tag: str
     name: str
-    species: Species
+    species: str  # species code, e.g. "cow"
     head_count: int
     growth: growth.GrowthSummary
     feed_per_day: Decimal
@@ -85,10 +84,6 @@ class AnimalSummary:
     breeding_state: BreedingState | None
     pnl: costing.AnimalPnL
     cost_per_kg_gain: Decimal | None
-
-
-def production_kind_for(species: Species) -> ProductionKind:
-    return ProductionKind.EGG if Species(species) is Species.HEN else ProductionKind.MILK
 
 
 def summarise_animal(animal: Animal, today: date, days: int = DEFAULT_REPORT_DAYS) -> AnimalSummary:
@@ -102,12 +97,14 @@ def summarise_animal(animal: Animal, today: date, days: int = DEFAULT_REPORT_DAY
         animal_id=str(animal.id),
         tag=animal.tag,
         name=animal.name,
-        species=animal.species,
+        species=animal.species.code,
         head_count=animal.head_count,
-        growth=growth.summarise(animal.species, points, today),
+        growth=growth.summarise(
+            animal.species.normal_gain_low, animal.species.normal_gain_high, points, today
+        ),
         feed_per_day=costing.feed_cost_per_day(feed, today),
         production_per_day=costing.production_per_day(prod, today),
-        production_kind=production_kind_for(animal.species) if prod else None,
+        production_kind=animal.species.production_kind if prod else None,
         breeding_state=current.state if current else None,
         pnl=costing.animal_pnl(feed=feed, medicine=meds, production=prod, today=today, days=days),
         cost_per_kg_gain=costing.cost_per_kg_gain(points, feed, animal.head_count),
@@ -216,9 +213,9 @@ def alerts_for(animal: Animal, today: date) -> list[Alert]:
     # Delivery: 45 days out.
     current = current_breeding(animal)
     if current and breeding_svc.is_delivery_alert(
-        animal.species, current.state, current.mated_on, today
+        animal.species.gestation_days, current.state, current.mated_on, today
     ):
-        due = breeding_svc.expected_delivery(animal.species, current.mated_on)
+        due = breeding_svc.expected_delivery(animal.species.gestation_days, current.mated_on)
         remaining = (due - today).days if due else 0
         add(
             "delivery",
@@ -241,7 +238,9 @@ def alerts_for(animal: Animal, today: date) -> list[Alert]:
         )
 
     # Gaining under the species floor.
-    summary = growth.summarise(animal.species, points, today)
+    summary = growth.summarise(
+        animal.species.normal_gain_low, animal.species.normal_gain_high, points, today
+    )
     if summary.below_normal:
         add("growth", "gaining below the normal range", None, False)
 

@@ -10,10 +10,10 @@ import uuid
 from decimal import ROUND_HALF_UP, Decimal
 
 from fastapi import APIRouter, HTTPException, status
-from sqlalchemy import select
 
-from app.api.deps import FarmDep, SessionDep, TodayDep
+from app.api.deps import FarmDep, RequireFeedLog, RequireFeedPriceEdit, SessionDep, TodayDep
 from app.api.v1 import loaders
+from app.core.permissions import scoped_query
 from app.models.feed import FeedEntry, FeedItem, FeedPriceHistory
 from app.schemas.entries import (
     FeedEntryCreate,
@@ -44,11 +44,7 @@ def _entry_out(entry: FeedEntry) -> FeedEntryOut:
 @router.get("/feed-items", response_model=list[FeedItemOut])
 async def list_feed_items(session: SessionDep, farm: FarmDep) -> list[FeedItemOut]:
     rows = (
-        (
-            await session.execute(
-                select(FeedItem).where(FeedItem.farm_id == farm.id).order_by(FeedItem.name_en)
-            )
-        )
+        (await session.execute(scoped_query(FeedItem, farm.id).order_by(FeedItem.name_en)))
         .scalars()
         .all()
     )
@@ -57,7 +53,11 @@ async def list_feed_items(session: SessionDep, farm: FarmDep) -> list[FeedItemOu
 
 @router.post("/feed-items", response_model=FeedItemOut, status_code=status.HTTP_201_CREATED)
 async def create_feed_item(
-    payload: FeedItemCreate, session: SessionDep, farm: FarmDep, today: TodayDep
+    payload: FeedItemCreate,
+    session: SessionDep,
+    farm: FarmDep,
+    today: TodayDep,
+    _: RequireFeedPriceEdit,
 ) -> FeedItemOut:
     item = FeedItem(
         farm_id=farm.id,
@@ -82,11 +82,10 @@ async def update_feed_item(
     session: SessionDep,
     farm: FarmDep,
     today: TodayDep,
+    _: RequireFeedPriceEdit,
 ) -> FeedItemOut:
     item = (
-        await session.execute(
-            select(FeedItem).where(FeedItem.id == item_id, FeedItem.farm_id == farm.id)
-        )
+        await session.execute(scoped_query(FeedItem, farm.id).where(FeedItem.id == item_id))
     ).scalar_one_or_none()
     if item is None:
         raise HTTPException(status_code=404, detail="Feed item not found")
@@ -121,11 +120,12 @@ async def add_feed(
     session: SessionDep,
     farm: FarmDep,
     today: TodayDep,
+    _: RequireFeedLog,
 ) -> FeedEntryOut:
     animal = await loaders.get_animal(session, farm, animal_id)
     item = (
         await session.execute(
-            select(FeedItem).where(FeedItem.id == payload.feed_item_id, FeedItem.farm_id == farm.id)
+            scoped_query(FeedItem, farm.id).where(FeedItem.id == payload.feed_item_id)
         )
     ).scalar_one_or_none()
     if item is None:

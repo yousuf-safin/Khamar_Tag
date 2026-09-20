@@ -7,16 +7,17 @@ a farmer should never have to set that up by hand.
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import UTC, date, datetime
 
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 
 from app.api.deps import SessionDep, UserDep
 from app.core.config import settings
-from app.core.constants import DEFAULT_FEED_CATALOGUE
+from app.core.constants import DEFAULT_FEED_CATALOGUE, FarmRole, MemberStatus
 from app.core.security import create_access_token, hash_password, verify_password
 from app.models.farm import Farm
+from app.models.farm_member import FarmMember
 from app.models.feed import FeedItem, FeedPriceHistory
 from app.models.user import User
 from app.schemas.auth import (
@@ -27,6 +28,7 @@ from app.schemas.auth import (
     TokenResponse,
     UserOut,
 )
+from app.services.tagging import suggest_tag_prefix
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -63,11 +65,22 @@ async def register(payload: RegisterRequest, session: SessionDep) -> TokenRespon
         district=payload.district,
         upazila=payload.upazila,
     )
+    farm_name = payload.farm_name or f"{payload.name}'s farm"
     farm = Farm(
         owner=user,
-        name=payload.farm_name or f"{payload.name}'s farm",
+        name=farm_name,
         district=payload.district,
         upazila=payload.upazila,
+        tag_prefix=suggest_tag_prefix(farm_name),
+    )
+    now = datetime.now(UTC)
+    farm.members.append(
+        FarmMember(
+            user=user,
+            role=FarmRole.OWNER,
+            status=MemberStatus.ACTIVE,
+            joined_at=now,
+        )
     )
     session.add(user)
     session.add(farm)
@@ -93,10 +106,17 @@ async def login(payload: LoginRequest, session: SessionDep) -> TokenResponse:
 
 @router.get("/me", response_model=MeResponse)
 async def me(user: UserDep, session: SessionDep) -> MeResponse:
-    farm = (
-        await session.execute(select(Farm).where(Farm.owner_id == user.id).limit(1))
+    # Any active membership, not just ownership — a staff member should see
+    # the farm they work on here too. A user with more than one active farm
+    # gets the first found; GET /me/farms (step 3) lists all of them.
+    member = (
+        await session.execute(
+            select(FarmMember)
+            .where(FarmMember.user_id == user.id, FarmMember.status == MemberStatus.ACTIVE)
+            .limit(1)
+        )
     ).scalar_one_or_none()
     return MeResponse(
         user=UserOut.model_validate(user),
-        farm=FarmOut.model_validate(farm) if farm else None,
+        farm=FarmOut.model_validate(member.farm) if member else None,
     )

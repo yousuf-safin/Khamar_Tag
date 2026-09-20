@@ -6,7 +6,7 @@ import uuid
 
 from fastapi import APIRouter, status
 
-from app.api.deps import FarmDep, SessionDep, TodayDep
+from app.api.deps import FarmDep, RequireWeightLog, SessionDep, TodayDep
 from app.api.v1 import loaders
 from app.models.weight import WeightEntry
 from app.schemas.entries import WeightCreate, WeightOut
@@ -27,6 +27,7 @@ async def add_weight(
     session: SessionDep,
     farm: FarmDep,
     today: TodayDep,
+    _: RequireWeightLog,
 ) -> WeightOut:
     animal = await loaders.get_animal(session, farm, animal_id)
     entry = WeightEntry(

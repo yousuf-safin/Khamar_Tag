@@ -32,24 +32,28 @@ from app.core.constants import (
     DEFAULT_MILK_PRICE,
     AnimalStatus,
     BreedingState,
+    FarmRole,
     HealthKind,
+    MemberStatus,
     ProductionKind,
     Sex,
-    Species,
 )
 from app.core.database import SessionLocal
 from app.core.security import hash_password
 from app.models.animal import Animal
 from app.models.breeding import BreedingRecord
 from app.models.farm import Farm
+from app.models.farm_member import FarmMember
 from app.models.feed import FeedEntry, FeedItem, FeedPriceHistory
 from app.models.health import HealthRecord
 from app.models.listing import Listing
 from app.models.photo import Photo
 from app.models.production import ProductionEntry
+from app.models.species import Species
 from app.models.user import User
 from app.models.weight import WeightEntry
 from app.services import breeding as breeding_svc
+from app.services.tagging import suggest_tag_prefix
 
 # The prototype's frozen "today".
 PROTOTYPE_TODAY = date(2026, 9, 10)
@@ -90,7 +94,7 @@ ANIMALS = [
     {
         "name": "Lalu",
         "tag": "CW-0142",
-        "species": Species.COW,
+        "species": "cow",
         "breed": "Sahiwal",
         "sex": Sex.MALE,
         "dob": "2024-11-02",
@@ -125,7 +129,7 @@ ANIMALS = [
     {
         "name": "Kali",
         "tag": "CW-0143",
-        "species": Species.COW,
+        "species": "cow",
         "breed": "Local cross",
         "sex": Sex.FEMALE,
         "dob": "2023-02-14",
@@ -173,7 +177,7 @@ ANIMALS = [
     {
         "name": "Shanti",
         "tag": "CW-0148",
-        "species": Species.COW,
+        "species": "cow",
         "breed": "Sahiwal",
         "sex": Sex.FEMALE,
         "dob": "2023-08-10",
@@ -210,7 +214,7 @@ ANIMALS = [
     {
         "name": "Chotu",
         "tag": "GT-0027",
-        "species": Species.GOAT,
+        "species": "goat",
         "breed": "Black Bengal",
         "sex": Sex.MALE,
         "dob": "2026-01-08",
@@ -241,7 +245,7 @@ ANIMALS = [
     {
         "name": "Rani",
         "tag": "GT-0028",
-        "species": Species.GOAT,
+        "species": "goat",
         "breed": "Jamnapari",
         "sex": Sex.FEMALE,
         "dob": "2025-09-30",
@@ -274,7 +278,7 @@ ANIMALS = [
     {
         "name": "Shed 2 flock",
         "tag": "HN-0310",
-        "species": Species.HEN,
+        "species": "hen",
         "breed": "Sonali",
         "sex": Sex.FEMALE,
         "dob": "2026-03-12",
@@ -352,10 +356,28 @@ async def seed(reset: bool = False) -> None:
             district=DEMO_DISTRICT,
             upazila=DEMO_UPAZILA,
         )
-        farm = Farm(owner=user, name=DEMO_FARM, district=DEMO_DISTRICT, upazila=DEMO_UPAZILA)
+        farm = Farm(
+            owner=user,
+            name=DEMO_FARM,
+            district=DEMO_DISTRICT,
+            upazila=DEMO_UPAZILA,
+            tag_prefix=suggest_tag_prefix(DEMO_FARM),
+        )
         # The prototype's farm has been keeping records since January.
         farm.created_at = datetime.combine(on("2026-01-15"), datetime.min.time())
+        farm.members.append(
+            FarmMember(
+                user=user,
+                role=FarmRole.OWNER,
+                status=MemberStatus.ACTIVE,
+                joined_at=farm.created_at,
+            )
+        )
         session.add_all([user, farm])
+
+        species_by_code: dict[str, Species] = {
+            s.code: s for s in (await session.execute(select(Species))).scalars().all()
+        }
 
         catalogue: dict[str, FeedItem] = {}
         for name_en, name_bn, price in DEFAULT_FEED_CATALOGUE:
@@ -369,11 +391,12 @@ async def seed(reset: bool = False) -> None:
         by_tag: dict[str, Animal] = {}
         for spec in ANIMALS:
             purchase = spec["purchase"]
+            species = species_by_code[spec["species"]]
             animal = Animal(
                 farm=farm,
                 tag=spec["tag"],
                 name=spec["name"],
-                species=spec["species"],
+                species_id=species.id,
                 breed=spec["breed"],
                 sex=spec["sex"],
                 date_of_birth=on(spec["dob"]),
@@ -432,9 +455,8 @@ async def seed(reset: bool = False) -> None:
                         )
                     )
 
-            is_hen = spec["species"] is Species.HEN
-            kind = ProductionKind.EGG if is_hen else ProductionKind.MILK
-            price = DEFAULT_EGG_PRICE if is_hen else DEFAULT_MILK_PRICE
+            kind = species.production_kind or ProductionKind.MILK
+            price = DEFAULT_EGG_PRICE if kind is ProductionKind.EGG else DEFAULT_MILK_PRICE
             # Same treatment for milk and eggs: the prototype's week, repeated,
             # so a month of income is a month of income.
             week = [q for _, q in spec["production"]]
@@ -459,7 +481,9 @@ async def seed(reset: bool = False) -> None:
                     BreedingRecord(
                         state=breeding["state"],
                         mated_on=mated,
-                        expected_delivery_on=breeding_svc.expected_delivery(spec["species"], mated),
+                        expected_delivery_on=breeding_svc.expected_delivery(
+                            species.gestation_days, mated
+                        ),
                         delivered_on=on(breeding["delivered_on"]),
                         offspring_count=breeding["offspring_count"],
                     )
@@ -478,7 +502,7 @@ async def seed(reset: bool = False) -> None:
                 farm=farm,
                 tag=calf["tag"],
                 name=calf["name"],
-                species=spec["species"],
+                species_id=species_by_code[spec["species"]].id,
                 breed=spec["breed"],
                 sex=Sex.FEMALE,
                 date_of_birth=on(calf["dob"]),

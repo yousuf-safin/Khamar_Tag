@@ -33,7 +33,24 @@ export type PublicAnimal = S["PublicAnimal"];
 export type Token = S["TokenResponse"];
 export type Me = S["MeResponse"];
 
-export type Species = S["Species"];
+export type Profile = S["MeOut"];
+export type ProfileUpdate = S["MeUpdate"];
+export type MyFarm = S["MyFarmOut"];
+export type Member = S["MemberOut"];
+export type MemberUpdate = S["MemberUpdate"];
+export type Invitation = S["InvitationOut"];
+export type InvitationCreate = S["InvitationCreate"];
+export type FarmSettings = S["FarmSettingsOut"];
+export type FarmSettingsUpdate = S["FarmSettingsUpdate"];
+export type FarmRole = S["FarmRole"];
+export type MemberStatus = S["MemberStatus"];
+
+// A species code (e.g. "cow") — any `code` from GET /species is valid, not a
+// fixed union. SpeciesCatalogueItem is the actual catalogue row.
+export type Species = string;
+export type SpeciesCatalogueItem = S["SpeciesOut"];
+export type Breed = S["BreedOut"];
+export type AnimalGroup = S["AnimalGroup"];
 export type Sex = S["Sex"];
 export type ProductionKind = S["ProductionKind"];
 export type HealthKind = S["HealthKind"];

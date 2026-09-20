@@ -48,6 +48,20 @@ export function useCreateAnimal() {
   });
 }
 
+export function useUpdateAnimalTag(animalId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (tag: string) =>
+      api<AnimalDetail>(`/animals/${animalId}/tag`, { method: "PATCH", body: { tag } }),
+    onSuccess: (animal) => {
+      client.setQueryData(keys.animal(animalId), animal);
+      for (const key of animalTouched(animalId)) {
+        void client.invalidateQueries({ queryKey: key });
+      }
+    },
+  });
+}
+
 export function useListings() {
   return useQuery({
     queryKey: keys.listings,

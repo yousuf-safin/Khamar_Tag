@@ -12,11 +12,12 @@ from typing import TYPE_CHECKING
 from sqlalchemy import Date, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.core.constants import AnimalStatus, Sex, Species
+from app.core.constants import AnimalStatus, Sex
 from app.models.base import Base, TimestampMixin, UUIDMixin
 from app.models.types import GUID, Money, enum_column
 
 if TYPE_CHECKING:
+    from app.models.breed import Breed
     from app.models.breeding import BreedingRecord
     from app.models.farm import Farm
     from app.models.feed import FeedEntry
@@ -24,6 +25,7 @@ if TYPE_CHECKING:
     from app.models.listing import Listing, Sale
     from app.models.photo import Photo
     from app.models.production import ProductionEntry
+    from app.models.species import Species
     from app.models.weight import WeightEntry
 
 
@@ -36,10 +38,15 @@ class Animal(Base, UUIDMixin, TimestampMixin):
     )
     tag: Mapped[str] = mapped_column(String(20), index=True, nullable=False)
     name: Mapped[str] = mapped_column(String(80), nullable=False)
-    species: Mapped[Species] = mapped_column(
-        enum_column(Species, name="species", length=8), nullable=False
+    species_id: Mapped[uuid.UUID] = mapped_column(
+        GUID(), ForeignKey("species.id"), index=True, nullable=False
     )
+    # Free text stays authoritative — a farmer may type a breed that is not in
+    # the catalogue. breed_id is only ever a suggestion, hence SET NULL.
     breed: Mapped[str | None] = mapped_column(String(120))
+    breed_id: Mapped[uuid.UUID | None] = mapped_column(
+        GUID(), ForeignKey("breeds.id", ondelete="SET NULL")
+    )
     sex: Mapped[Sex] = mapped_column(enum_column(Sex, name="sex", length=8), nullable=False)
     date_of_birth: Mapped[date | None] = mapped_column(Date)
     head_count: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
@@ -58,6 +65,8 @@ class Animal(Base, UUIDMixin, TimestampMixin):
     )
 
     farm: Mapped["Farm"] = relationship(back_populates="animals", lazy="selectin")
+    species: Mapped["Species"] = relationship(lazy="selectin")
+    breed_record: Mapped["Breed | None"] = relationship(lazy="selectin")
     mother: Mapped["Animal | None"] = relationship(remote_side="Animal.id", lazy="selectin")
     offspring: Mapped[list["Animal"]] = relationship(back_populates="mother", viewonly=True)
 

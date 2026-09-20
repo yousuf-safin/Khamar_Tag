@@ -109,5 +109,80 @@
     "photosByMonth": "মাসিক ছবি",
     "seller": "বিক্রেতা",
     "call": "কল করুন"
+  },
+  "office": {
+    "profile": "প্রোফাইল",
+    "farmSettings": "খামারের সেটিংস",
+    "team": "দল",
+    "backToFarm": "খামার অ্যাপে ফিরুন"
+  },
+  "profile": {
+    "title": "আপনার প্রোফাইল",
+    "photo": "ছবি",
+    "changePhoto": "ছবি পরিবর্তন করুন",
+    "name": "পুরো নাম",
+    "displayName": "প্রদর্শনের নাম",
+    "district": "জেলা",
+    "upazila": "উপজেলা",
+    "language": "ভাষা",
+    "languageBn": "বাংলা",
+    "languageEn": "ইংরেজি",
+    "myFarms": "আপনার খামারসমূহ",
+    "role": "ভূমিকা",
+    "switchFarm": "এই খামারে যান",
+    "password": "পাসওয়ার্ড",
+    "currentPassword": "বর্তমান পাসওয়ার্ড",
+    "newPassword": "নতুন পাসওয়ার্ড",
+    "changePassword": "পাসওয়ার্ড পরিবর্তন করুন"
+  },
+  "farmSettings": {
+    "title": "খামারের সেটিংস",
+    "name": "খামারের নাম",
+    "district": "জেলা",
+    "upazila": "উপজেলা",
+    "tagPrefix": "ট্যাগ প্রিফিক্স",
+    "plan": "প্ল্যান",
+    "manageTeam": "দল পরিচালনা করুন"
+  },
+  "team": {
+    "title": "দল",
+    "owner": "মালিক",
+    "you": "আপনি",
+    "invite": "আমন্ত্রণ জানান",
+    "invitePhone": "তাদের মোবাইল নম্বর",
+    "invitePermissions": "তারা কী করতে পারবে",
+    "sendInvite": "আমন্ত্রণ পাঠান",
+    "copyLink": "লিংক কপি করুন",
+    "pending": "আমন্ত্রিত, এখনো যোগ দেয়নি",
+    "active": "সক্রিয়",
+    "suspended": "স্থগিত",
+    "remove": "সরিয়ে দিন",
+    "suspend": "স্থগিত করুন",
+    "reactivate": "পুনরায় সক্রিয় করুন",
+    "permissions": "অনুমতি",
+    "editPermissions": "অনুমতি সম্পাদনা করুন",
+    "savePermissions": "সংরক্ষণ",
+    "lastOwner": "একটি খামারে সবসময় অন্তত একজন মালিক থাকতে হবে, তাই এটি সরানো যাবে না।"
+  },
+  "permissions": {
+    "animal": {
+      "create": "নতুন পশু যোগ করতে পারবে",
+      "edit": "পশুর তথ্য সম্পাদনা করতে পারবে",
+      "archive": "পশু আর্কাইভ করতে পারবে"
+    },
+    "weight": { "log": "ওজন লিখতে পারবে" },
+    "feed": { "log": "খাবার লিখতে পারবে" },
+    "production": { "log": "দুধ ও ডিম লিখতে পারবে" },
+    "health": { "log": "স্বাস্থ্য তথ্য লিখতে পারবে" },
+    "photo": { "upload": "ছবি তুলতে পারবে" },
+    "listing": { "manage": "বিক্রির তালিকা পরিচালনা করতে পারবে" },
+    "feed_price": { "edit": "খাবারের দাম সম্পাদনা করতে পারবে" },
+    "finance": { "view": "খরচ ও লাভ দেখতে পারবে" },
+    "team": { "manage": "দল পরিচালনা করতে পারবে" },
+    "farm": { "settings": "খামারের সেটিংস সম্পাদনা করতে পারবে" }
+  },
+  "roles": {
+    "owner": "মালিক",
+    "staff": "কর্মী"
   }
 }

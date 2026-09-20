@@ -1,15 +1,24 @@
-"""Rule 1: ADG, and the species floor that flags a stalling animal."""
+"""Rule 1: ADG, and the species floor that flags a stalling animal.
+
+Gain bands used to come from a species enum + dict; they now come straight
+off the species row (see app/core/constants.py SPECIES_SEED), so these tests
+pass the (low, high) band directly instead of a Species member.
+"""
 
 from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
 
-from app.core.constants import Species
 from app.services import growth
 from app.services.growth import WeightPoint
 
 TODAY = date(2026, 9, 10)
+
+# (low, high) kg/day, matching SPECIES_SEED in app/core/constants.py.
+COW_BAND = (Decimal("0.45"), Decimal("0.75"))
+GOAT_BAND = (Decimal("0.08"), Decimal("0.14"))
+HEN_BAND = (Decimal("0.012"), Decimal("0.022"))
 
 
 def P(iso: str, kg) -> WeightPoint:  # noqa: N802
@@ -45,29 +54,29 @@ def test_points_do_not_have_to_arrive_in_order():
 
 
 @pytest.mark.parametrize(
-    ("species", "adg", "flagged"),
+    ("low", "adg", "flagged"),
     [
-        (Species.COW, Decimal("0.86"), False),
-        (Species.COW, Decimal("0.45"), False),  # exactly the floor is still normal
-        (Species.COW, Decimal("0.30"), True),
-        (Species.GOAT, Decimal("0.09"), False),
-        (Species.GOAT, Decimal("0.05"), True),
-        (Species.HEN, Decimal("0.015"), False),
-        (Species.HEN, Decimal("0.005"), True),
+        (COW_BAND[0], Decimal("0.86"), False),
+        (COW_BAND[0], Decimal("0.45"), False),  # exactly the floor is still normal
+        (COW_BAND[0], Decimal("0.30"), True),
+        (GOAT_BAND[0], Decimal("0.09"), False),
+        (GOAT_BAND[0], Decimal("0.05"), True),
+        (HEN_BAND[0], Decimal("0.015"), False),
+        (HEN_BAND[0], Decimal("0.005"), True),
     ],
 )
-def test_below_normal_uses_the_species_floor(species, adg, flagged):
-    assert growth.is_below_normal(species, adg) is flagged
+def test_below_normal_uses_the_species_floor(low, adg, flagged):
+    assert growth.is_below_normal(low, adg) is flagged
 
 
 def test_an_unknown_rate_is_not_a_flag():
-    assert growth.is_below_normal(Species.COW, None) is False
+    assert growth.is_below_normal(COW_BAND[0], None) is False
 
 
 def test_kali_is_flagged_as_gaining_too_slowly():
     """The prototype's milking cow gains 2 kg in 29 days. That is the alert."""
     kali = [P("2026-08-06", 297), P("2026-09-04", 299)]
-    summary = growth.summarise(Species.COW, kali, TODAY)
+    summary = growth.summarise(*COW_BAND, kali, TODAY)
     assert summary.below_normal is True
     assert summary.adg == Decimal("0.0690")
 
@@ -91,14 +100,14 @@ def test_an_animal_never_weighed_needs_weighing():
 
 def test_band_projection_brackets_a_normal_animal():
     """The shaded band on the chart: where a normal cow would be by now."""
-    low, high = growth.band_projection(Species.COW, LALU, date(2026, 9, 5))
+    low, high = growth.band_projection(*COW_BAND, LALU, date(2026, 9, 5))
     # 30 days from the first point at 347 kg.
     assert low == Decimal("360.50")
     assert high == Decimal("369.50")
 
 
 def test_summary_of_an_animal_with_no_weigh_ins():
-    summary = growth.summarise(Species.GOAT, [], TODAY)
+    summary = growth.summarise(*GOAT_BAND, [], TODAY)
     assert summary.latest_kg is None
     assert summary.adg is None
     assert summary.below_normal is False

@@ -11,9 +11,9 @@ import uuid
 from fastapi import APIRouter, status
 from sqlalchemy import select
 
-from app.api.deps import FarmDep, SessionDep, TodayDep
+from app.api.deps import FarmDep, RequireProductionLog, SessionDep, TodayDep
 from app.api.v1 import loaders
-from app.core.constants import DEFAULT_EGG_PRICE, DEFAULT_MILK_PRICE, ProductionKind, Species
+from app.core.constants import DEFAULT_EGG_PRICE, DEFAULT_MILK_PRICE, ProductionKind
 from app.models.production import ProductionEntry
 from app.schemas.entries import ProductionCreate, ProductionOut
 
@@ -49,12 +49,11 @@ async def add_production(
     session: SessionDep,
     farm: FarmDep,
     today: TodayDep,
+    _: RequireProductionLog,
 ) -> ProductionOut:
     animal = await loaders.get_animal(session, farm, animal_id)
 
-    kind = payload.kind or (
-        ProductionKind.EGG if Species(animal.species) is Species.HEN else ProductionKind.MILK
-    )
+    kind = payload.kind or animal.species.production_kind or ProductionKind.MILK
     price = payload.unit_price
     if price is None:
         price = DEFAULT_EGG_PRICE if kind is ProductionKind.EGG else DEFAULT_MILK_PRICE

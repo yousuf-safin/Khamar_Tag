@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 
 from fastapi import APIRouter, HTTPException, status
 
-from app.api.deps import FarmDep, SessionDep, TodayDep
+from app.api.deps import CanViewFinanceDep, FarmDep, RequireListingManage, SessionDep, TodayDep
 from app.api.v1 import loaders, presenters
 from app.core.constants import ListingStatus
 from app.models.listing import Listing
@@ -22,9 +22,11 @@ router = APIRouter(tags=["listings"])
 
 
 @router.get("/listings", response_model=list[AnimalOut])
-async def list_listings(session: SessionDep, farm: FarmDep, today: TodayDep) -> list[AnimalOut]:
+async def list_listings(
+    session: SessionDep, farm: FarmDep, today: TodayDep, can_view_finance: CanViewFinanceDep
+) -> list[AnimalOut]:
     animals = await loaders.list_animals(session, farm, for_sale=True)
-    return [presenters.animal_out(a, today) for a in animals]
+    return [presenters.animal_out(a, today, can_view_finance=can_view_finance) for a in animals]
 
 
 @router.post(
@@ -38,6 +40,8 @@ async def create_listing(
     session: SessionDep,
     farm: FarmDep,
     today: TodayDep,
+    can_view_finance: CanViewFinanceDep,
+    _: RequireListingManage,
 ) -> AnimalDetail:
     animal = await loaders.get_animal(session, farm, animal_id)
 
@@ -52,12 +56,17 @@ async def create_listing(
 
     await session.flush()
     offspring = await loaders.get_offspring(session, animal)
-    return presenters.animal_detail(animal, today, offspring)
+    return presenters.animal_detail(animal, today, offspring, can_view_finance=can_view_finance)
 
 
 @router.delete("/animals/{animal_id}/listing", response_model=AnimalDetail)
 async def delete_listing(
-    animal_id: uuid.UUID, session: SessionDep, farm: FarmDep, today: TodayDep
+    animal_id: uuid.UUID,
+    session: SessionDep,
+    farm: FarmDep,
+    today: TodayDep,
+    can_view_finance: CanViewFinanceDep,
+    _: RequireListingManage,
 ) -> AnimalDetail:
     animal = await loaders.get_animal(session, farm, animal_id)
     listing = presenters.active_listing(animal)
@@ -68,4 +77,4 @@ async def delete_listing(
     listing.delisted_at = datetime.now(UTC)
     await session.flush()
     offspring = await loaders.get_offspring(session, animal)
-    return presenters.animal_detail(animal, today, offspring)
+    return presenters.animal_detail(animal, today, offspring, can_view_finance=can_view_finance)

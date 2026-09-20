@@ -7,7 +7,7 @@ from datetime import date
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
 
-from app.api.deps import FarmDep, SessionDep, TodayDep
+from app.api.deps import FarmDep, RequirePhotoUpload, SessionDep, TodayDep
 from app.api.v1 import loaders
 from app.models.photo import Photo
 from app.schemas.entries import PhotoOut
@@ -44,6 +44,7 @@ async def upload_photo(
     session: SessionDep,
     farm: FarmDep,
     today: TodayDep,
+    _: RequirePhotoUpload,
     file: UploadFile = File(...),
     taken_on: date | None = Form(default=None),
     is_cover: bool = Form(default=False),

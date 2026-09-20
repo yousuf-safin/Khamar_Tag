@@ -6,7 +6,7 @@ import uuid
 
 from fastapi import APIRouter, status
 
-from app.api.deps import FarmDep, SessionDep, TodayDep
+from app.api.deps import FarmDep, RequireHealthLog, SessionDep, TodayDep
 from app.api.v1 import loaders
 from app.models.health import HealthRecord
 from app.schemas.entries import HealthCreate, HealthOut
@@ -27,6 +27,7 @@ async def add_health(
     session: SessionDep,
     farm: FarmDep,
     today: TodayDep,
+    _: RequireHealthLog,
 ) -> HealthOut:
     animal = await loaders.get_animal(session, farm, animal_id)
     record = HealthRecord(

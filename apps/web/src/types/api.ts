@@ -72,6 +72,100 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Me */
+        get: operations["get_me_api_v1_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Me */
+        patch: operations["update_me_api_v1_me_patch"];
+        trace?: never;
+    };
+    "/api/v1/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change Password */
+        post: operations["change_password_api_v1_me_password_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload My Photo */
+        post: operations["upload_my_photo_api_v1_me_photo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/farms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List My Farms */
+        get: operations["list_my_farms_api_v1_me_farms_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/farms/{farm_id}/switch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Switch Farm
+         * @description Validates membership and touches last_active_at.
+         *
+         *     The API itself is stateless about "the current farm" — the client keeps
+         *     that in its own state and sends it as the X-Farm-Id header on every
+         *     subsequent request (see app/api/deps.py:current_member). This endpoint is
+         *     the pre-flight check the client calls before doing that.
+         */
+        post: operations["switch_farm_api_v1_me_farms__farm_id__switch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/animals": {
         parameters: {
             query?: never;
@@ -110,6 +204,29 @@ export interface paths {
         head?: never;
         /** Update Animal */
         patch: operations["update_animal_api_v1_animals__animal_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/animals/{animal_id}/tag": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Animal Tag
+         * @description Owner only, regardless of permissions — see app/api/deps.py:require_owner.
+         *
+         *     The old tag keeps resolving: app/api/v1/routes/public.py checks
+         *     tag_history and 301s to the new one, so a printed QR never dead-ends.
+         */
+        patch: operations["update_animal_tag_api_v1_animals__animal_id__tag_patch"];
         trace?: never;
     };
     "/api/v1/animals/{animal_id}/weights": {
@@ -344,6 +461,127 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/farms/{farm_id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Members */
+        get: operations["list_members_api_v1_farms__farm_id__members_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/farms/{farm_id}/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Invitation */
+        post: operations["create_invitation_api_v1_farms__farm_id__invitations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/farms/{farm_id}/members/{member_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Member */
+        delete: operations["remove_member_api_v1_farms__farm_id__members__member_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Member */
+        patch: operations["update_member_api_v1_farms__farm_id__members__member_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/farms/{farm_id}/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Farm Settings */
+        get: operations["get_farm_settings_api_v1_farms__farm_id__settings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Farm Settings */
+        patch: operations["update_farm_settings_api_v1_farms__farm_id__settings_patch"];
+        trace?: never;
+    };
+    "/api/v1/invitations/{token}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept Invitation */
+        post: operations["accept_invitation_api_v1_invitations__token__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/species": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Species */
+        get: operations["list_species_api_v1_species_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/species/{species_id}/breeds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Breeds */
+        get: operations["list_breeds_api_v1_species__species_id__breeds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/animals/{tag}": {
         parameters: {
             query?: never;
@@ -423,7 +661,8 @@ export interface components {
             id?: string | null;
             /** Name */
             name: string;
-            species: components["schemas"]["Species"];
+            /** Species */
+            species: string;
             sex: components["schemas"]["Sex"];
             /** Breed */
             breed?: string | null;
@@ -474,7 +713,8 @@ export interface components {
             tag: string;
             /** Name */
             name: string;
-            species: components["schemas"]["Species"];
+            /** Species */
+            species: string;
             /** Breed */
             breed?: string | null;
             sex: components["schemas"]["Sex"];
@@ -503,7 +743,7 @@ export interface components {
              */
             below_normal: boolean;
             /** Feed Cost Per Day */
-            feed_cost_per_day: string;
+            feed_cost_per_day?: string | null;
             /** Production Per Day */
             production_per_day: string;
             production_kind?: components["schemas"]["ProductionKind"] | null;
@@ -520,17 +760,17 @@ export interface components {
             /** Public Url */
             public_url?: string | null;
             growth: components["schemas"]["GrowthOut"];
-            pnl: components["schemas"]["PnLOut"];
+            pnl?: components["schemas"]["PnLOut"] | null;
             /** Cost Per Kg Gain */
             cost_per_kg_gain?: string | null;
             /** Lifetime Cost */
-            lifetime_cost: string;
+            lifetime_cost?: string | null;
             /** Lifetime Feed Cost */
-            lifetime_feed_cost: string;
+            lifetime_feed_cost?: string | null;
             /** Lifetime Medicine Cost */
-            lifetime_medicine_cost: string;
+            lifetime_medicine_cost?: string | null;
             /** Lifetime Days */
-            lifetime_days: number;
+            lifetime_days?: number | null;
             /** Cost Per Kg Live */
             cost_per_kg_live?: string | null;
             /** Profit At Asking Price */
@@ -539,6 +779,11 @@ export interface components {
             /** Offspring */
             offspring: components["schemas"]["OffspringOut"][];
         };
+        /**
+         * AnimalGroup
+         * @enum {string}
+         */
+        AnimalGroup: "cattle" | "small_ruminant" | "poultry" | "other";
         /**
          * AnimalLine
          * @description One row in 'feed cost per animal' and in 'which animals earn'.
@@ -553,7 +798,8 @@ export interface components {
             tag: string;
             /** Name */
             name: string;
-            species: components["schemas"]["Species"];
+            /** Species */
+            species: string;
             /** Feed Cost */
             feed_cost: string;
             /** Medicine Cost */
@@ -597,7 +843,8 @@ export interface components {
             tag: string;
             /** Name */
             name: string;
-            species: components["schemas"]["Species"];
+            /** Species */
+            species: string;
             /** Breed */
             breed?: string | null;
             sex: components["schemas"]["Sex"];
@@ -626,7 +873,7 @@ export interface components {
              */
             below_normal: boolean;
             /** Feed Cost Per Day */
-            feed_cost_per_day: string;
+            feed_cost_per_day?: string | null;
             /** Production Per Day */
             production_per_day: string;
             production_kind?: components["schemas"]["ProductionKind"] | null;
@@ -648,6 +895,11 @@ export interface components {
          * @enum {string}
          */
         AnimalStatus: "active" | "sold" | "dead" | "archived";
+        /** AnimalTagUpdate */
+        AnimalTagUpdate: {
+            /** Tag */
+            tag: string;
+        };
         /** AnimalUpdate */
         AnimalUpdate: {
             /** Name */
@@ -666,6 +918,14 @@ export interface components {
             /** Mother Id */
             mother_id?: string | null;
         };
+        /** Body_upload_my_photo_api_v1_me_photo_post */
+        Body_upload_my_photo_api_v1_me_photo_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+        };
         /** Body_upload_photo_api_v1_animals__animal_id__photos_post */
         Body_upload_photo_api_v1_animals__animal_id__photos_post: {
             /**
@@ -680,6 +940,20 @@ export interface components {
              * @default false
              */
             is_cover: boolean;
+        };
+        /** BreedOut */
+        BreedOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name En */
+            name_en: string;
+            /** Name Bn */
+            name_bn: string;
+            /** Notes */
+            notes?: string | null;
         };
         /** BreedingOut */
         BreedingOut: {
@@ -738,6 +1012,58 @@ export interface components {
             district?: string | null;
             /** Upazila */
             upazila?: string | null;
+        };
+        /**
+         * FarmRole
+         * @enum {string}
+         */
+        FarmRole: "owner" | "staff";
+        /** FarmSettingsOut */
+        FarmSettingsOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** District */
+            district?: string | null;
+            /** Upazila */
+            upazila?: string | null;
+            /** Tag Prefix */
+            tag_prefix: string;
+            /** Plan Code */
+            plan_code: string;
+            /** Plan Name */
+            plan_name: string;
+            /** Max Members */
+            max_members: number;
+            /** Member Count */
+            member_count: number;
+            /** Max Animals */
+            max_animals?: number | null;
+            /** Animal Count */
+            animal_count: number;
+            /** Settings */
+            settings: {
+                [key: string]: unknown;
+            };
+        };
+        /** FarmSettingsUpdate */
+        FarmSettingsUpdate: {
+            /** Name */
+            name?: string | null;
+            /** District */
+            district?: string | null;
+            /** Upazila */
+            upazila?: string | null;
+            /** Tag Prefix */
+            tag_prefix?: string | null;
+            /** Settings */
+            settings?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** FeedEntryCreate */
         FeedEntryCreate: {
@@ -960,12 +1286,50 @@ export interface components {
             /** Animal Count */
             animal_count: number;
             /** Feed Cost Today */
-            feed_cost_today: string;
+            feed_cost_today?: string | null;
             /** Milk Litres Today */
             milk_litres_today: string;
             /** Egg Count Today */
             egg_count_today: string;
         };
+        /** InvitationCreate */
+        InvitationCreate: {
+            /** Phone */
+            phone: string;
+            /** @default staff */
+            role: components["schemas"]["FarmRole"];
+            /** Permissions */
+            permissions?: string[];
+        };
+        /** InvitationOut */
+        InvitationOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Phone */
+            phone: string;
+            role: components["schemas"]["FarmRole"];
+            /** Permissions */
+            permissions: string[];
+            /** Token */
+            token: string;
+            /** Invite Url */
+            invite_url: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Accepted At */
+            accepted_at?: string | null;
+        };
+        /**
+         * Language
+         * @enum {string}
+         */
+        Language: "bn" | "en";
         /** ListingCreate */
         ListingCreate: {
             /** Asking Price */
@@ -978,10 +1342,113 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** MeOut */
+        MeOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Phone */
+            phone: string;
+            /** Name */
+            name: string;
+            /** Display Name */
+            display_name?: string | null;
+            /** Photo Url */
+            photo_url?: string | null;
+            language: components["schemas"]["Language"];
+            /** District */
+            district?: string | null;
+            /** Upazila */
+            upazila?: string | null;
+            /** Is Active */
+            is_active: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** MeResponse */
         MeResponse: {
             user: components["schemas"]["UserOut"];
             farm?: components["schemas"]["FarmOut"] | null;
+        };
+        /** MeUpdate */
+        MeUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Display Name */
+            display_name?: string | null;
+            /** District */
+            district?: string | null;
+            /** Upazila */
+            upazila?: string | null;
+            language?: components["schemas"]["Language"] | null;
+        };
+        /** MemberOut */
+        MemberOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string;
+            role: components["schemas"]["FarmRole"];
+            /** Permissions */
+            permissions: string[];
+            status: components["schemas"]["MemberStatus"];
+            /** Invited At */
+            invited_at?: string | null;
+            /** Joined At */
+            joined_at?: string | null;
+        };
+        /**
+         * MemberStatus
+         * @enum {string}
+         */
+        MemberStatus: "invited" | "active" | "suspended";
+        /**
+         * MemberUpdate
+         * @description Role is deliberately not editable here — a farm's ownership only ever
+         *     changes through the last-active-owner-protected paths in permissions.py.
+         */
+        MemberUpdate: {
+            /** Permissions */
+            permissions?: string[] | null;
+            status?: components["schemas"]["MemberStatus"] | null;
+        };
+        /** Message */
+        Message: {
+            /** Detail */
+            detail: string;
+        };
+        /** MyFarmOut */
+        MyFarmOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** District */
+            district?: string | null;
+            /** Upazila */
+            upazila?: string | null;
+            role: components["schemas"]["FarmRole"];
+            /** Permissions */
+            permissions: string[];
+            status: components["schemas"]["MemberStatus"];
         };
         /** OffspringOut */
         OffspringOut: {
@@ -996,6 +1463,13 @@ export interface components {
             name: string;
             /** Date Of Birth */
             date_of_birth?: string | null;
+        };
+        /** PasswordChange */
+        PasswordChange: {
+            /** Current Password */
+            current_password: string;
+            /** New Password */
+            new_password: string;
         };
         /** PhotoOut */
         PhotoOut: {
@@ -1104,7 +1578,8 @@ export interface components {
             tag: string;
             /** Name */
             name: string;
-            species: components["schemas"]["Species"];
+            /** Species */
+            species: string;
             /** Breed */
             breed?: string | null;
             sex: components["schemas"]["Sex"];
@@ -1205,11 +1680,36 @@ export interface components {
          * @enum {string}
          */
         Sex: "male" | "female";
-        /**
-         * Species
-         * @enum {string}
-         */
-        Species: "cow" | "goat" | "hen";
+        /** SpeciesOut */
+        SpeciesOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Code */
+            code: string;
+            /** Name En */
+            name_en: string;
+            /** Name Bn */
+            name_bn: string;
+            animal_group: components["schemas"]["AnimalGroup"];
+            /** Tag Prefix */
+            tag_prefix: string;
+            production_kind?: components["schemas"]["ProductionKind"] | null;
+            /** Gestation Days */
+            gestation_days?: number | null;
+            /** Normal Gain Low */
+            normal_gain_low: string;
+            /** Normal Gain High */
+            normal_gain_high: string;
+            /** Typical Unit */
+            typical_unit: string;
+            /** Icon */
+            icon?: string | null;
+            /** Sort Order */
+            sort_order: number;
+        };
         /** SummaryResponse */
         SummaryResponse: {
             /** Days */
@@ -1439,15 +1939,187 @@ export interface operations {
             };
         };
     };
+    get_me_api_v1_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeOut"];
+                };
+            };
+        };
+    };
+    update_me_api_v1_me_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_password_api_v1_me_password_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_my_photo_api_v1_me_photo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_my_photo_api_v1_me_photo_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_my_farms_api_v1_me_farms_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyFarmOut"][];
+                };
+            };
+        };
+    };
+    switch_farm_api_v1_me_farms__farm_id__switch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyFarmOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_animals_api_v1_animals_get: {
         parameters: {
             query?: {
-                species?: components["schemas"]["Species"] | null;
+                species?: string | null;
                 sex?: components["schemas"]["Sex"] | null;
                 status?: components["schemas"]["AnimalStatus"] | null;
                 for_sale?: boolean | null;
             };
-            header?: never;
+            header?: {
+                "X-Farm-Id"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -1476,7 +2148,9 @@ export interface operations {
     create_animal_api_v1_animals_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Farm-Id"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -1509,7 +2183,9 @@ export interface operations {
     get_animal_api_v1_animals__animal_id__get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Farm-Id"?: string | null;
+            };
             path: {
                 animal_id: string;
             };
@@ -1540,7 +2216,9 @@ export interface operations {
     delete_animal_api_v1_animals__animal_id__delete: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Farm-Id"?: string | null;
+            };
             path: {
                 animal_id: string;
             };
@@ -1569,7 +2247,9 @@ export interface operations {
     update_animal_api_v1_animals__animal_id__patch: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Farm-Id"?: string | null;
+            };
             path: {
                 animal_id: string;
             };
@@ -1601,10 +2281,49 @@ export interface operations {
             };
         };
     };
+    update_animal_tag_api_v1_animals__animal_id__tag_patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Farm-Id"?: string | null;
+            };
+            path: {
+                animal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnimalTagUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnimalDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_weights_api_v1_animals__animal_id__weights_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Farm-Id"?: string | null;
+            };
             path: {
                 animal_id: string;
             };
@@ -1635,7 +2354,9 @@ export interface operations {
     add_weight_api_v1_animals__animal_id__weights_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Farm-Id"?: string | null;
+            };
             path: {
                 animal_id: string;
             };
@@ -1670,7 +2391,9 @@ export interface operations {
     list_feed_items_api_v1_feed_items_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Farm-Id"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -1685,12 +2408,23 @@ export interface operations {
                     "application/json": components["schemas"]["FeedItemOut"][];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     create_feed_item_api_v1_feed_items_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Farm-Id"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -1723,7 +2457,9 @@ export interface operations {
     update_feed_item_api_v1_feed_items__item_id__patch: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Farm-Id"?: string | null;
+            };
             path: {
                 item_id: string;
             };
@@ -1758,7 +2494,9 @@ export interface operations {
     list_feed_api_v1_animals__animal_id__feed_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Farm-Id"?: string | null;
+            };
             path: {
                 animal_id: string;
             };
@@ -1789,7 +2527,9 @@ export interface operations {
     add_feed_api_v1_animals__animal_id__feed_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Farm-Id"?: string | null;
+            };
             path: {
                 animal_id: string;
             };
@@ -1824,7 +2564,9 @@ export interface operations {
     list_production_api_v1_animals__animal_id__production_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Farm-Id"?: string | null;
+            };
             path: {
                 animal_id: string;
             };
@@ -1855,7 +2597,9 @@ export interface operations {
     add_production_api_v1_animals__animal_id__production_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Farm-Id"?: string | null;
+            };
             path: {
                 animal_id: string;
             };
@@ -1890,7 +2634,9 @@ export interface operations {
     list_health_api_v1_animals__animal_id__health_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Farm-Id"?: string | null;
+            };
             path: {
                 animal_id: string;
             };
@@ -1921,7 +2667,9 @@ export interface operations {
     add_health_api_v1_animals__animal_id__health_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Farm-Id"?: string | null;
+            };
             path: {
                 animal_id: string;
             };
@@ -1956,7 +2704,9 @@ export interface operations {
     get_breeding_api_v1_animals__animal_id__breeding_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Farm-Id"?: string | null;
+            };
             path: {
                 animal_id: string;
             };
@@ -1987,7 +2737,9 @@ export interface operations {
     set_breeding_api_v1_animals__animal_id__breeding_put: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Farm-Id"?: string | null;
+            };
             path: {
                 animal_id: string;
             };
@@ -2022,7 +2774,9 @@ export interface operations {
     list_photos_api_v1_animals__animal_id__photos_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Farm-Id"?: string | null;
+            };
             path: {
                 animal_id: string;
             };
@@ -2053,7 +2807,9 @@ export interface operations {
     upload_photo_api_v1_animals__animal_id__photos_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Farm-Id"?: string | null;
+            };
             path: {
                 animal_id: string;
             };
@@ -2088,7 +2844,9 @@ export interface operations {
     list_listings_api_v1_listings_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Farm-Id"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -2103,12 +2861,23 @@ export interface operations {
                     "application/json": components["schemas"]["AnimalOut"][];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     create_listing_api_v1_animals__animal_id__listing_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Farm-Id"?: string | null;
+            };
             path: {
                 animal_id: string;
             };
@@ -2143,7 +2912,9 @@ export interface operations {
     delete_listing_api_v1_animals__animal_id__listing_delete: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Farm-Id"?: string | null;
+            };
             path: {
                 animal_id: string;
             };
@@ -2176,7 +2947,9 @@ export interface operations {
             query?: {
                 days?: number;
             };
-            header?: never;
+            header?: {
+                "X-Farm-Id"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -2205,7 +2978,9 @@ export interface operations {
     alerts_api_v1_reports_alerts_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Farm-Id"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -2220,9 +2995,278 @@ export interface operations {
                     "application/json": components["schemas"]["AlertsResponse"];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     herd_stats_api_v1_reports_herd_stats_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Farm-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HerdStats"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_members_api_v1_farms__farm_id__members_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_invitation_api_v1_farms__farm_id__invitations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvitationCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_member_api_v1_farms__farm_id__members__member_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                farm_id: string;
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_member_api_v1_farms__farm_id__members__member_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                farm_id: string;
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_farm_settings_api_v1_farms__farm_id__settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FarmSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_farm_settings_api_v1_farms__farm_id__settings_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                farm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FarmSettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FarmSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_invitation_api_v1_invitations__token__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyFarmOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_species_api_v1_species_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -2237,7 +3281,38 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HerdStats"];
+                    "application/json": components["schemas"]["SpeciesOut"][];
+                };
+            };
+        };
+    };
+    list_breeds_api_v1_species__species_id__breeds_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                species_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BreedOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

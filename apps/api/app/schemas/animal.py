@@ -8,7 +8,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field
 
-from app.core.constants import AnimalStatus, BreedingState, ProductionKind, Sex, Species
+from app.core.constants import AnimalStatus, BreedingState, ProductionKind, Sex
 from app.schemas.common import ORMModel, Timestamped
 
 
@@ -16,7 +16,9 @@ class AnimalCreate(BaseModel):
     # Client-generated so a record can be created offline and synced later.
     id: uuid.UUID | None = None
     name: str = Field(min_length=1, max_length=80)
-    species: Species
+    # A species code (e.g. "cow"), resolved against the species catalogue —
+    # see GET /species. Unknown or deactivated codes are rejected server-side.
+    species: str = Field(min_length=1, max_length=30)
     sex: Sex
     breed: str | None = Field(default=None, max_length=120)
     date_of_birth: date | None = None
@@ -39,6 +41,10 @@ class AnimalUpdate(BaseModel):
     purchase_price: Decimal | None = Field(default=None, ge=0)
     status: AnimalStatus | None = None
     mother_id: uuid.UUID | None = None
+
+
+class AnimalTagUpdate(BaseModel):
+    tag: str = Field(min_length=1, max_length=20)
 
 
 class GrowthOut(BaseModel):
@@ -91,7 +97,7 @@ class AnimalOut(Timestamped):
     farm_id: uuid.UUID
     tag: str
     name: str
-    species: Species
+    species: str  # species code, e.g. "cow"
     breed: str | None = None
     sex: Sex
     date_of_birth: date | None = None
@@ -106,7 +112,8 @@ class AnimalOut(Timestamped):
     latest_weight_on: date | None = None
     adg: Decimal | None = None
     below_normal: bool = False
-    feed_cost_per_day: Decimal
+    # None for a member without finance.view — see api/v1/presenters.py.
+    feed_cost_per_day: Decimal | None = None
     production_per_day: Decimal
     production_kind: ProductionKind | None = None
     breeding_state: BreedingState | None = None
@@ -121,12 +128,15 @@ class AnimalDetail(AnimalOut):
     """Everything the five tabs need in one request — the phone is on 3G."""
 
     growth: GrowthOut
-    pnl: PnLOut
+    # The whole profit tab is None for a member without finance.view — see
+    # api/v1/presenters.py. Not merely hidden client-side: the value never
+    # reaches the wire.
+    pnl: PnLOut | None = None
     cost_per_kg_gain: Decimal | None = None
-    lifetime_cost: Decimal
-    lifetime_feed_cost: Decimal
-    lifetime_medicine_cost: Decimal
-    lifetime_days: int
+    lifetime_cost: Decimal | None = None
+    lifetime_feed_cost: Decimal | None = None
+    lifetime_medicine_cost: Decimal | None = None
+    lifetime_days: int | None = None
     cost_per_kg_live: Decimal | None = None
     profit_at_asking_price: Decimal | None = None
     breeding: BreedingOut | None = None

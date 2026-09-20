@@ -2,6 +2,10 @@
 
 export const keys = {
   me: ["me"] as const,
+  profile: ["profile"] as const,
+  myFarms: ["my-farms"] as const,
+  farmMembers: (farmId: string) => ["farm-members", farmId] as const,
+  farmSettings: (farmId: string) => ["farm-settings", farmId] as const,
   animals: (filters?: Record<string, string>) => ["animals", filters ?? {}] as const,
   animal: (id: string) => ["animal", id] as const,
   weights: (id: string) => ["weights", id] as const,
@@ -14,6 +18,8 @@ export const keys = {
   summary: (days: number) => ["summary", days] as const,
   alerts: ["alerts"] as const,
   herdStats: ["herd-stats"] as const,
+  species: ["species"] as const,
+  breeds: (speciesId: string) => ["breeds", speciesId] as const,
 };
 
 /** After any entry is saved, these are the screens that change. */

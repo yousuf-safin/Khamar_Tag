@@ -6,7 +6,7 @@ import uuid
 
 from fastapi import APIRouter, HTTPException
 
-from app.api.deps import FarmDep, SessionDep, TodayDep
+from app.api.deps import FarmDep, RequireAnimalEdit, SessionDep, TodayDep
 from app.api.v1 import loaders, presenters
 from app.core.constants import BreedingState, Sex
 from app.models.breeding import BreedingRecord
@@ -33,6 +33,7 @@ async def set_breeding(
     session: SessionDep,
     farm: FarmDep,
     today: TodayDep,
+    _: RequireAnimalEdit,
 ) -> BreedingOut:
     animal = await loaders.get_animal(session, farm, animal_id)
     if Sex(animal.sex) is not Sex.FEMALE:
@@ -52,7 +53,7 @@ async def set_breeding(
     # The state machine has the last word: it turns a fresh mating date into
     # `pregnant`, and keeps a poultry flock on `laying`.
     state = breeding_svc.next_state(
-        species=animal.species,
+        gestation_days=animal.species.gestation_days,
         current=requested,
         mated_on=payload.mated_on
         if payload.mated_on != (current.mated_on if current else None)
@@ -77,7 +78,9 @@ async def set_breeding(
         animal_id=animal.id,
         state=state,
         mated_on=mated_on,
-        expected_delivery_on=breeding_svc.expected_delivery(animal.species, mated_on),
+        expected_delivery_on=breeding_svc.expected_delivery(
+            animal.species.gestation_days, mated_on
+        ),
         delivered_on=delivered_on,
         offspring_count=(
             payload.offspring_count

@@ -1,14 +1,24 @@
-"""Rule 3 and rule 6: delivery dates, the state machine, and lay rate."""
+"""Rule 3 and rule 6: delivery dates, the state machine, and lay rate.
+
+Gestation days used to come from a species enum + dict; they now come
+straight off the species row (see app/core/constants.py SPECIES_SEED), so
+these tests pass gestation_days directly (None for poultry) instead of a
+Species member.
+"""
 
 from datetime import date
 from decimal import Decimal
 
 import pytest
 
-from app.core.constants import BreedingState, Sex, Species
+from app.core.constants import BreedingState, Sex
 from app.services import breeding
 
 TODAY = date(2026, 9, 10)
+
+COW_GESTATION = 283
+GOAT_GESTATION = 150
+POULTRY_GESTATION = None  # hens never gestate
 
 
 # --- expected delivery (rule 3) -----------------------------------------
@@ -16,26 +26,25 @@ TODAY = date(2026, 9, 10)
 
 def test_cow_gestation_is_283_days():
     """Shanti, mated 18 April, is due 26 January."""
-    assert breeding.expected_delivery(Species.COW, date(2026, 4, 18)) == date(2027, 1, 26)
+    assert breeding.expected_delivery(COW_GESTATION, date(2026, 4, 18)) == date(2027, 1, 26)
 
 
 def test_goat_gestation_is_150_days():
     """Rani, mated 5 June, is due 2 November."""
-    assert breeding.expected_delivery(Species.GOAT, date(2026, 6, 5)) == date(2026, 11, 2)
+    assert breeding.expected_delivery(GOAT_GESTATION, date(2026, 6, 5)) == date(2026, 11, 2)
 
 
 def test_poultry_has_no_delivery_date():
-    assert breeding.expected_delivery(Species.HEN, date(2026, 6, 5)) is None
-    assert breeding.gestation_days(Species.HEN) is None
+    assert breeding.expected_delivery(POULTRY_GESTATION, date(2026, 6, 5)) is None
 
 
 def test_no_mating_date_means_no_delivery_date():
-    assert breeding.expected_delivery(Species.COW, None) is None
+    assert breeding.expected_delivery(COW_GESTATION, None) is None
 
 
 def test_days_to_delivery_counts_down_and_then_goes_negative():
-    assert breeding.days_to_delivery(Species.GOAT, date(2026, 6, 5), TODAY) == 53
-    assert breeding.days_to_delivery(Species.GOAT, date(2026, 1, 1), TODAY) == -102
+    assert breeding.days_to_delivery(GOAT_GESTATION, date(2026, 6, 5), TODAY) == 53
+    assert breeding.days_to_delivery(GOAT_GESTATION, date(2026, 1, 1), TODAY) == -102
 
 
 # --- the 45-day alert ---------------------------------------------------
@@ -52,21 +61,23 @@ def test_days_to_delivery_counts_down_and_then_goes_negative():
 )
 def test_delivery_alert_fires_inside_45_days(mated_on, expected):
     assert (
-        breeding.is_delivery_alert(Species.GOAT, BreedingState.PREGNANT, mated_on, TODAY)
+        breeding.is_delivery_alert(GOAT_GESTATION, BreedingState.PREGNANT, mated_on, TODAY)
         is expected
     )
 
 
 def test_no_delivery_alert_for_an_animal_that_is_not_pregnant():
     assert (
-        breeding.is_delivery_alert(Species.COW, BreedingState.LACTATING, date(2026, 7, 1), TODAY)
+        breeding.is_delivery_alert(COW_GESTATION, BreedingState.LACTATING, date(2026, 7, 1), TODAY)
         is False
     )
 
 
 def test_no_delivery_alert_for_poultry():
     assert (
-        breeding.is_delivery_alert(Species.HEN, BreedingState.PREGNANT, date(2026, 7, 1), TODAY)
+        breeding.is_delivery_alert(
+            POULTRY_GESTATION, BreedingState.PREGNANT, date(2026, 7, 1), TODAY
+        )
         is False
     )
 
@@ -75,18 +86,18 @@ def test_no_delivery_alert_for_poultry():
 
 
 def test_a_new_female_cow_starts_dry_and_a_flock_starts_laying():
-    assert breeding.default_state(Species.COW, Sex.FEMALE) is BreedingState.DRY
-    assert breeding.default_state(Species.HEN, Sex.FEMALE) is BreedingState.LAYING
+    assert breeding.default_state(COW_GESTATION, Sex.FEMALE) is BreedingState.DRY
+    assert breeding.default_state(POULTRY_GESTATION, Sex.FEMALE) is BreedingState.LAYING
 
 
 def test_males_have_no_breeding_state():
-    assert breeding.default_state(Species.COW, Sex.MALE) is None
+    assert breeding.default_state(COW_GESTATION, Sex.MALE) is None
 
 
 def test_recording_a_mating_makes_her_pregnant():
     assert (
         breeding.next_state(
-            species=Species.COW, current=BreedingState.DRY, mated_on=date(2026, 4, 18)
+            gestation_days=COW_GESTATION, current=BreedingState.DRY, mated_on=date(2026, 4, 18)
         )
         is BreedingState.PREGNANT
     )
@@ -95,7 +106,7 @@ def test_recording_a_mating_makes_her_pregnant():
 def test_delivering_moves_her_into_milk():
     assert (
         breeding.next_state(
-            species=Species.COW,
+            gestation_days=COW_GESTATION,
             current=BreedingState.PREGNANT,
             delivered_on=date(2026, 4, 2),
         )
@@ -107,7 +118,7 @@ def test_a_cow_in_milk_can_be_mated_again():
     """Kali's case: delivered in April, mated again in June, still milking."""
     assert (
         breeding.next_state(
-            species=Species.COW,
+            gestation_days=COW_GESTATION,
             current=BreedingState.LACTATING,
             mated_on=date(2026, 6, 22),
         )
@@ -118,7 +129,7 @@ def test_a_cow_in_milk_can_be_mated_again():
 def test_delivery_wins_over_a_mating_date_in_the_same_update():
     assert (
         breeding.next_state(
-            species=Species.COW,
+            gestation_days=COW_GESTATION,
             current=BreedingState.PREGNANT,
             mated_on=date(2026, 6, 22),
             delivered_on=date(2026, 9, 1),
@@ -130,13 +141,18 @@ def test_delivery_wins_over_a_mating_date_in_the_same_update():
 def test_nothing_moves_a_flock_off_laying():
     for state in BreedingState:
         assert (
-            breeding.next_state(species=Species.HEN, current=state, mated_on=date(2026, 6, 5))
+            breeding.next_state(
+                gestation_days=POULTRY_GESTATION, current=state, mated_on=date(2026, 6, 5)
+            )
             is BreedingState.LAYING
         )
 
 
 def test_an_update_with_no_dates_leaves_the_state_alone():
-    assert breeding.next_state(species=Species.GOAT, current=BreedingState.DRY) is BreedingState.DRY
+    assert (
+        breeding.next_state(gestation_days=GOAT_GESTATION, current=BreedingState.DRY)
+        is BreedingState.DRY
+    )
 
 
 # --- status roll-up -----------------------------------------------------
@@ -144,7 +160,7 @@ def test_an_update_with_no_dates_leaves_the_state_alone():
 
 def test_status_carries_the_derived_dates():
     st = breeding.status(
-        species=Species.GOAT,
+        gestation_days=GOAT_GESTATION,
         state=BreedingState.PREGNANT,
         mated_on=date(2026, 6, 5),
         delivered_on=None,

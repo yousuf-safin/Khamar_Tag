@@ -1,5 +1,7 @@
-"""Password hashing and JWT encode/decode. No auth provider, by design."""
+"""Password hashing, JWT encode/decode, and one-off tokens. No auth provider,
+by design."""
 
+import secrets
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -36,3 +38,8 @@ def decode_access_token(token: str) -> dict[str, Any] | None:
         return jwt.decode(token, settings.jwt_secret, algorithms=[settings.jwt_algorithm])
     except JWTError:
         return None
+
+
+def generate_invite_token() -> str:
+    """A URL-safe, unguessable token for an invitation accept link."""
+    return secrets.token_urlsafe(32)

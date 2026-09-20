@@ -58,14 +58,16 @@ export function FeedTab({
         title={t("animal.feedGiven")}
         action={<LinkButton onClick={onAddFeed}>{t("animal.addFeed")}</LinkButton>}
       >
-        <GainRow>
-          <Gain value={taka(animal.feed_cost_per_day)} label={t("animal.perDay")} />
-          <Gain value={taka(animal.pnl.feed_cost)} label={t("animal.last30")} />
-          <Gain
-            value={animal.cost_per_kg_gain === null ? "—" : taka(animal.cost_per_kg_gain)}
-            label={t("animal.costPerKg")}
-          />
-        </GainRow>
+        {animal.feed_cost_per_day !== null && animal.pnl ? (
+          <GainRow>
+            <Gain value={taka(animal.feed_cost_per_day)} label={t("animal.perDay")} />
+            <Gain value={taka(animal.pnl.feed_cost)} label={t("animal.last30")} />
+            <Gain
+              value={animal.cost_per_kg_gain === null ? "—" : taka(animal.cost_per_kg_gain)}
+              label={t("animal.costPerKg")}
+            />
+          </GainRow>
+        ) : null}
 
         {byItem.size > 0 ? (
           <div className="mt-3">

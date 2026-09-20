@@ -26,9 +26,27 @@ export function ProfitTab({
   const { toast } = useToast();
 
   const pnl = animal.pnl;
+  if (!pnl) {
+    // finance.view is off for this member — the API never sends cost/margin
+    // data at all (see AnimalDetail on the backend), not just hides it here.
+    return (
+      <Block title={t("animal.tabs.profit")}>
+        <p className="text-soft text-[13px] leading-snug">
+          You don&apos;t have permission to see costs and profit for this farm.
+        </p>
+      </Block>
+    );
+  }
   const net = Number(pnl.net);
   const isFlock = animal.species === "hen";
   const margin = animal.profit_at_asking_price;
+  // Guaranteed alongside pnl by the backend (api/v1/presenters.py) — either
+  // the whole profit tab is populated, or none of it is.
+  const lifetimeDays = animal.lifetime_days ?? 0;
+  const feedCostPerDay = animal.feed_cost_per_day ?? 0;
+  const lifetimeFeedCost = animal.lifetime_feed_cost ?? 0;
+  const lifetimeMedicineCost = animal.lifetime_medicine_cost ?? 0;
+  const lifetimeCost = animal.lifetime_cost ?? 0;
 
   return (
     <>
@@ -52,7 +70,7 @@ export function ProfitTab({
             tone={net >= 0 ? "grass" : "alert"}
           />
           <Gain
-            value={`${animal.lifetime_days} ${t("common.days")}`}
+            value={`${lifetimeDays} ${t("common.days")}`}
             label={animal.purchase_date ? "since you bought" : "on record"}
           />
         </GainRow>
@@ -80,22 +98,22 @@ export function ProfitTab({
             <LogRow when="—" title="Born on the farm" note="no buying cost" amount="৳0" />
           )}
           <LogRow
-            when={`${animal.lifetime_days}d`}
+            when={`${lifetimeDays}d`}
             title="Feed so far"
-            note={`${taka(animal.feed_cost_per_day)} per day`}
-            amount={`−${taka(animal.lifetime_feed_cost)}`}
+            note={`${taka(feedCostPerDay)} per day`}
+            amount={`−${taka(lifetimeFeedCost)}`}
             tone="out"
           />
           <LogRow
             when="—"
             title="Medicine and vaccine"
-            amount={`−${taka(animal.lifetime_medicine_cost)}`}
+            amount={`−${taka(lifetimeMedicineCost)}`}
             tone="out"
           />
         </Log>
 
         <GainRow>
-          <Gain value={taka(animal.lifetime_cost)} label={t("animal.totalCost")} />
+          <Gain value={taka(lifetimeCost)} label={t("animal.totalCost")} />
           <Gain
             value={animal.cost_per_kg_live === null ? "—" : taka(animal.cost_per_kg_live)}
             label={`${t("animal.perKgLive")} (${kg(animal.latest_weight_kg)})`}

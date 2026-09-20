@@ -8,6 +8,7 @@ phone number. `tests/test_api_public.py` asserts that stays true.
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException, Response
+from fastapi.responses import RedirectResponse
 from sqlalchemy import func, select
 
 from app.api.deps import SessionDep, TodayDep
@@ -23,9 +24,15 @@ router = APIRouter(prefix="/public", tags=["public"])
 
 
 @router.get("/animals/{tag}", response_model=PublicAnimal)
-async def public_animal(tag: str, session: SessionDep, today: TodayDep) -> PublicAnimal:
+async def public_animal(
+    tag: str, session: SessionDep, today: TodayDep
+) -> PublicAnimal | RedirectResponse:
     animal = await loaders.get_animal_by_tag(session, tag)
     if animal is None:
+        # A re-tagged animal's old QR still has to go somewhere.
+        current_tag = await loaders.current_tag_for_old_tag(session, tag)
+        if current_tag is not None:
+            return RedirectResponse(url=f"/api/v1/public/animals/{current_tag}", status_code=301)
         raise HTTPException(status_code=404, detail="No animal with that tag")
 
     on_record = (

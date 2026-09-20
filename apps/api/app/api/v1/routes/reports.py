@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Query
-from sqlalchemy import select
 
-from app.api.deps import FarmDep, SessionDep, TodayDep
+from app.api.deps import CanViewFinanceDep, FarmDep, RequireFinanceView, SessionDep, TodayDep
 from app.api.v1 import loaders, presenters
-from app.core.constants import DEFAULT_REPORT_DAYS, ProductionKind, Species
+from app.core.constants import DEFAULT_REPORT_DAYS, ProductionKind
+from app.core.permissions import scoped_query
 from app.models.feed import FeedItem
 from app.schemas.reports import (
     AlertsResponse,
@@ -25,6 +25,7 @@ async def summary(
     session: SessionDep,
     farm: FarmDep,
     today: TodayDep,
+    _: RequireFinanceView,
     days: int = Query(default=DEFAULT_REPORT_DAYS, ge=1, le=365),
 ) -> SummaryResponse:
     animals = await loaders.list_animals(session, farm)
@@ -33,8 +34,8 @@ async def summary(
     prices = (
         (
             await session.execute(
-                select(FeedItem)
-                .where(FeedItem.farm_id == farm.id, FeedItem.is_active.is_(True))
+                scoped_query(FeedItem, farm.id)
+                .where(FeedItem.is_active.is_(True))
                 .order_by(FeedItem.name_en)
             )
         )
@@ -73,7 +74,9 @@ async def alerts(session: SessionDep, farm: FarmDep, today: TodayDep) -> AlertsR
 
 
 @router.get("/herd-stats", response_model=HerdStats)
-async def herd_stats(session: SessionDep, farm: FarmDep, today: TodayDep) -> HerdStats:
+async def herd_stats(
+    session: SessionDep, farm: FarmDep, today: TodayDep, can_view_finance: CanViewFinanceDep
+) -> HerdStats:
     """The four tiles: animals, feed today, milk today, eggs today."""
     animals = await loaders.list_animals(session, farm)
 
@@ -87,14 +90,15 @@ async def herd_stats(session: SessionDep, farm: FarmDep, today: TodayDep) -> Her
     eggs = costing.ZERO
     for animal in animals:
         per_day = costing.production_per_day(reporting.production_records(animal), today)
-        if reporting.production_kind_for(animal.species) is ProductionKind.EGG:
+        kind = animal.species.production_kind
+        if kind is ProductionKind.EGG:
             eggs += per_day
-        elif Species(animal.species) is not Species.HEN:
+        elif kind is ProductionKind.MILK:
             milk += per_day
 
     return HerdStats(
         animal_count=len(animals),
-        feed_cost_today=feed_today,
+        feed_cost_today=feed_today if can_view_finance else None,
         milk_litres_today=milk,
         egg_count_today=eggs,
     )

@@ -11,7 +11,7 @@ from datetime import date
 from decimal import Decimal
 
 from app.core.config import settings
-from app.core.constants import AnimalStatus, ListingStatus, Species
+from app.core.constants import AnimalStatus, ListingStatus, ProductionKind
 from app.models.animal import Animal
 from app.models.farm import Farm
 from app.models.listing import Listing
@@ -48,7 +48,7 @@ def _public_url(animal: Animal) -> str:
     return qr.public_url(animal.tag, settings.public_base_url)
 
 
-def animal_out(animal: Animal, today: date) -> AnimalOut:
+def animal_out(animal: Animal, today: date, *, can_view_finance: bool = True) -> AnimalOut:
     summary = reporting.summarise_animal(animal, today)
     listing = active_listing(animal)
     return AnimalOut(
@@ -58,21 +58,21 @@ def animal_out(animal: Animal, today: date) -> AnimalOut:
         farm_id=animal.farm_id,
         tag=animal.tag,
         name=animal.name,
-        species=animal.species,
+        species=animal.species.code,
         breed=animal.breed,
         sex=animal.sex,
         date_of_birth=animal.date_of_birth,
         age_days=age_days(animal, today),
         head_count=animal.head_count,
         purchase_date=animal.purchase_date,
-        purchase_price=animal.purchase_price,
+        purchase_price=animal.purchase_price if can_view_finance else None,
         status=animal.status,
         mother_id=animal.mother_id,
         latest_weight_kg=summary.growth.latest_kg,
         latest_weight_on=summary.growth.latest_on,
         adg=summary.growth.adg,
         below_normal=summary.growth.below_normal,
-        feed_cost_per_day=summary.feed_per_day,
+        feed_cost_per_day=summary.feed_per_day if can_view_finance else None,
         production_per_day=summary.production_per_day,
         production_kind=summary.production_kind,
         breeding_state=summary.breeding_state,
@@ -88,7 +88,7 @@ def breeding_out(animal: Animal, today: date) -> BreedingOut | None:
     if record is None:
         return None
     st = breeding_svc.status(
-        species=animal.species,
+        gestation_days=animal.species.gestation_days,
         state=record.state,
         mated_on=record.mated_on,
         delivered_on=record.delivered_on,
@@ -96,7 +96,7 @@ def breeding_out(animal: Animal, today: date) -> BreedingOut | None:
         today=today,
     )
     lay = None
-    if Species(animal.species) is Species.HEN:
+    if animal.species.production_kind is ProductionKind.EGG:
         per_day = costing.production_per_day(reporting.production_records(animal), today)
         lay = breeding_svc.lay_rate(per_day, animal.head_count)
     return BreedingOut(
@@ -112,34 +112,54 @@ def breeding_out(animal: Animal, today: date) -> BreedingOut | None:
     )
 
 
-def animal_detail(animal: Animal, today: date, offspring: list[Animal]) -> AnimalDetail:
-    base = animal_out(animal, today)
+def animal_detail(
+    animal: Animal, today: date, offspring: list[Animal], *, can_view_finance: bool = True
+) -> AnimalDetail:
+    base = animal_out(animal, today, can_view_finance=can_view_finance)
     summary = reporting.summarise_animal(animal, today)
 
-    lifetime = costing.lifetime_cost(
-        purchase_price=animal.purchase_price,
-        purchase_date=animal.purchase_date,
-        feed=reporting.feed_charges(animal),
-        medicine=reporting.med_charges(animal),
-        points=reporting.weight_points(animal),
-        today=today,
-        head_count=animal.head_count,
-    )
-    listing = active_listing(animal)
+    # The whole profit tab: skipped, not just hidden, for a member without
+    # finance.view — see AnimalDetail in schemas/animal.py.
+    pnl = None
+    cost_per_kg_gain = None
+    lifetime_cost = lifetime_feed_cost = lifetime_medicine_cost = None
+    lifetime_days = None
+    cost_per_kg_live = None
+    profit_at_asking_price = None
+
+    if can_view_finance:
+        lifetime = costing.lifetime_cost(
+            purchase_price=animal.purchase_price,
+            purchase_date=animal.purchase_date,
+            feed=reporting.feed_charges(animal),
+            medicine=reporting.med_charges(animal),
+            points=reporting.weight_points(animal),
+            today=today,
+            head_count=animal.head_count,
+        )
+        listing = active_listing(animal)
+        pnl = PnLOut(**summary.pnl.__dict__)
+        cost_per_kg_gain = summary.cost_per_kg_gain
+        lifetime_cost = lifetime.total
+        lifetime_feed_cost = lifetime.feed_cost
+        lifetime_medicine_cost = lifetime.medicine_cost
+        lifetime_days = lifetime.days_held
+        cost_per_kg_live = lifetime.cost_per_kg_live
+        profit_at_asking_price = (
+            costing.profit_at_price(listing.asking_price, lifetime) if listing else None
+        )
 
     return AnimalDetail(
         **base.model_dump(),
         growth=GrowthOut(**summary.growth.__dict__),
-        pnl=PnLOut(**summary.pnl.__dict__),
-        cost_per_kg_gain=summary.cost_per_kg_gain,
-        lifetime_cost=lifetime.total,
-        lifetime_feed_cost=lifetime.feed_cost,
-        lifetime_medicine_cost=lifetime.medicine_cost,
-        lifetime_days=lifetime.days_held,
-        cost_per_kg_live=lifetime.cost_per_kg_live,
-        profit_at_asking_price=(
-            costing.profit_at_price(listing.asking_price, lifetime) if listing else None
-        ),
+        pnl=pnl,
+        cost_per_kg_gain=cost_per_kg_gain,
+        lifetime_cost=lifetime_cost,
+        lifetime_feed_cost=lifetime_feed_cost,
+        lifetime_medicine_cost=lifetime_medicine_cost,
+        lifetime_days=lifetime_days,
+        cost_per_kg_live=cost_per_kg_live,
+        profit_at_asking_price=profit_at_asking_price,
         breeding=breeding_out(animal, today),
         offspring=[
             OffspringOut(id=o.id, tag=o.tag, name=o.name, date_of_birth=o.date_of_birth)
@@ -191,7 +211,9 @@ def public_animal(
     photo_urls: list[str],
 ) -> PublicAnimal:
     points = reporting.weight_points(animal)
-    summary = growth.summarise(animal.species, points, today)
+    summary = growth.summarise(
+        animal.species.normal_gain_low, animal.species.normal_gain_high, points, today
+    )
     per_day = costing.production_per_day(reporting.production_records(animal), today)
     record = reporting.current_breeding(animal)
     listing = active_listing(animal)
@@ -199,7 +221,11 @@ def public_animal(
     return PublicAnimal(
         tag=animal.tag,
         name=animal.name,
-        species=animal.species,
+        species=animal.species.code,
+        species_icon=animal.species.icon,
+        animal_group=animal.species.animal_group,
+        normal_gain_low=animal.species.normal_gain_low,
+        normal_gain_high=animal.species.normal_gain_high,
         breed=animal.breed,
         sex=animal.sex,
         date_of_birth=animal.date_of_birth,
@@ -218,10 +244,12 @@ def public_animal(
             for h in sorted(animal.health_records, key=lambda h: h.occurred_on, reverse=True)
         ],
         production_per_day=per_day if per_day > Decimal("0") else None,
-        production_kind=reporting.production_kind_for(animal.species) if per_day else None,
+        production_kind=animal.species.production_kind if per_day else None,
         offspring_count=record.offspring_count if record else 0,
         expected_delivery_on=(
-            breeding_svc.expected_delivery(animal.species, record.mated_on) if record else None
+            breeding_svc.expected_delivery(animal.species.gestation_days, record.mated_on)
+            if record
+            else None
         ),
         for_sale=listing is not None,
         asking_price=listing.asking_price if listing else None,
